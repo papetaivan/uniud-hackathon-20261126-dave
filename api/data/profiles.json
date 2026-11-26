@@ -1,0 +1,69 @@
+[
+	{
+		"id": "edilvent-internal",
+		"version": "1.0",
+		"name": "Profilo aziendale Edilvent",
+		"kind": "company",
+		"regulation": null,
+		"jurisdiction": null,
+		"validFrom": "2025-01-01",
+		"granularity": "instance",
+		"fields": [
+			{ "path": "serialNumber", "requirement": "required", "type": "string" },
+			{ "path": "lot.code", "requirement": "required", "type": "string" },
+			{ "path": "producedAt", "requirement": "required", "type": "date" },
+			{ "path": "manufacturer.name", "requirement": "required", "type": "string" },
+			{ "path": "attributes.rated_power", "requirement": "required", "type": "number", "unit": "W" },
+			{ "path": "attributes.motor_supplier", "requirement": "reserved", "type": "string" },
+			{ "path": "status", "requirement": "derived" }
+		],
+		"documents": [
+			{ "type": "manual", "requirement": "optional" },
+			{ "type": "installation_instructions", "requirement": "optional" }
+		],
+		"temporalCoherence": true
+	},
+	{
+		"id": "dpp-generic",
+		"version": "0.1",
+		"name": "Profilo DPP generico (ESPR)",
+		"kind": "regulatory",
+		"regulation": "Regolamento (UE) 2024/1781",
+		"jurisdiction": "EU",
+		"validFrom": "2025-01-01",
+		"granularity": "instance",
+		"fields": [
+			{ "path": "manufacturer.name", "requirement": "required", "type": "string" },
+			{ "path": "manufacturer.country", "requirement": "required", "type": "string" },
+			{ "path": "model.pmsId", "requirement": "required", "type": "string" },
+			{ "path": "attributes.energy_class", "requirement": "required", "vocabulary": "energy_class" },
+			{ "path": "attributes.weight", "requirement": "required", "type": "number", "unit": "kg" },
+			{ "path": "attributes.material_composition", "requirement": "required", "type": "string" },
+			{ "path": "attributes.recycled_content", "requirement": "optional", "type": "number", "unit": "%" },
+			{ "path": "attributes.ip_rating", "requirement": "optional", "vocabulary": "ip_rating" }
+		],
+		"documents": [
+			{ "type": "declaration_of_conformity", "requirement": "required" },
+			{ "type": "disassembly_instructions", "requirement": "required" }
+		],
+		"temporalCoherence": true
+	},
+	{
+		"id": "battery",
+		"version": "0.1",
+		"name": "Profilo batterie",
+		"kind": "regulatory",
+		"regulation": "Regolamento (UE) 2023/1542",
+		"jurisdiction": "EU",
+		"validFrom": "2027-02-18",
+		"granularity": "instance",
+		"families": ["Batterie"],
+		"fields": [
+			{ "path": "attributes.battery_chemistry", "requirement": "required", "type": "string" },
+			{ "path": "attributes.rated_capacity", "requirement": "required", "type": "number", "unit": "Ah" },
+			{ "path": "attributes.carbon_footprint", "requirement": "required", "type": "number", "unit": "kgCO2e/kWh" }
+		],
+		"documents": [{ "type": "declaration_of_conformity", "requirement": "required" }],
+		"temporalCoherence": true
+	}
+]

@@ -59,7 +59,8 @@ Demo accounts are created from `api/data/users.json` on the first start, the pas
 6. *Vista JSON* shows the same object the page renders; QR and `/p/:serial` resolve to the public passport.
 7. On the passport, *Modello* and *Lotto* open the model and lot passports (`/p/model/:pmsId`, `/p/lot/:code`): documents valid for every unit they cover, the instance count, serials with `ReadManufacturing`.
 8. As `produttore`, *Documenti → Pubblica una versione* uploads a new version: the previous current version for the same target becomes superseded, the author and the reason are shown with the version.
-9. *Integrazioni*: *Verifica connessione* calls the real ToloMEO API (`GET /iot/models`) and shows its actual answer; *Sincronizza modelli* imports the models once the token has PMS access.
+9. As `auditor`, open `VF300-000123`, `VF300U-000010` and `STA2-10001`: *Profili di conformità* shows conformant, invalid (weight in lb instead of kg) and incomplete (missing material composition and documents); the battery profile does not apply.
+10. *Integrazioni*: *Verifica connessione* calls the real ToloMEO API (`GET /iot/models`) and shows its actual answer; *Sincronizza modelli* imports the models once the token has PMS access.
 
 ## Architecture
 
@@ -137,6 +138,14 @@ The passport routes accept `?rights=N` to narrow the view below the session mask
 - Accepted are PDF, PNG, JPEG and UTF-8 text up to 5 MB; the first bytes must match the declared type. HTML and SVG are refused, files are served with `X-Content-Type-Options: nosniff`.
 - The current version of the same document for the same target becomes superseded; versions for other targets keep applying to the products they were issued for. Author, organization and reason are stored in `document_publications`.
 
+### Profiles and extensible attributes
+
+- Attributes beyond the base model (`product_attributes`: key, value, unit, visibility, source) can be set on a model, revision, lot or instance; the most specific level wins, so an instance overrides what it inherits without changing the definition.
+- Visibility applies to the effective value: a restricted override never falls back to the public inherited value.
+- Profiles in `api/data/profiles.json` are versioned schemas per category, regulation, jurisdiction, date and granularity. Each field is classified as required, optional, reserved, derived or not applicable; rules check type, unit and vocabulary (`api/data/vocabularies.json`), required documents and that no event precedes production.
+- A new category or customer profile is a new entry in the file, read at start; a rule naming a missing vocabulary stops the start.
+- `GET /api/passports/:serial/compliance` evaluates the full data against every profile: conformant, incomplete, invalid or not applicable, and always `regulatoryCompliance: "not_assessed"`.
+
 ## API
 
 | Method | Endpoint | Notes |
@@ -171,6 +180,8 @@ The passport routes accept `?rights=N` to narrow the view below the session mask
 | GET | `/api/audit?resource=X` | Audit log, needs `ReadAudit`; optionally one serial, id or username |
 | GET | `/api/models/:pmsId/passport?rights=N` | Model passport, `404` unknown model; also `/p/model/:pmsId` with JSON negotiation |
 | GET | `/api/lots/:code/passport?rights=N` | Lot passport, `404` unknown lot; also `/p/lot/:code` with JSON negotiation |
+| GET | `/api/profiles` | Configured profiles and vocabularies |
+| GET | `/api/passports/:serial/compliance` | Profile validation, needs `ReadManufacturing` |
 | POST | `/api/documents/versions` | Body `NewDocumentVersionDto`, needs `WriteDocuments`; `201`, `422` rejected with the cause |
 
 ## Simulated or not implemented
@@ -181,6 +192,6 @@ The passport routes accept `?rights=N` to narrow the view below the session mask
 - Documents are stored in SQLite as BLOBs; no antivirus scan or object storage. The demo documents are small text placeholders.
 - Notarization: internal table only; a timestamp authority or ledger would replace `notarize()`.
 - Backups are local copies on the same disk; off-site storage is left to the deployment.
-- Not done: data carriers other than QR, multilingual content, EU registry adapter, configurable regulatory schemas, configurable field mapping for imports, webhooks.
+- Not done: data carriers other than QR, multilingual content, EU registry adapter, editing profiles and attributes from the console, configurable field mapping for imports, webhooks.
 
 See [docs/DECISIONS.md](docs/DECISIONS.md) for the architecture decision records.

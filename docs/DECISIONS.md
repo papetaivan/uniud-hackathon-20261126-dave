@@ -33,7 +33,7 @@ SHA-256 is stored for every document version and every event (as a hash chain). 
 `notarize()` accepts resource type and id, hash algorithm and value, timestamp and publisher. The MVP stores them in an internal table; a timestamp authority, transparency log or ledger can replace the implementation without touching the domain.
 
 ## ADR-11 Regulatory schemas configurable, not hard-coded
-Not implemented in the prototype. The data model keeps product facts and lifecycle facts generic so that category profiles (batteries, textiles, customer-specific) can be added as validation schemas on top of it.
+Product facts beyond the base model are extensible attributes on any level of the hierarchy, inherited downwards. Category, regulation and customer requirements are versioned profiles in configuration that classify fields and validate the passport; a new profile needs no code or schema change. A technical outcome never claims regulatory conformity.
 
 ## ADR-12 External connectors are idempotent and traceable
 Imports go through adapters that translate the source format into the internal model; only the adapter knows the vendor format. Instances keep the source system and source reference. Every connector creates instances through one function: a record the same source already delivered is reported as unchanged, an inconsistent one is quarantined with its cause without stopping the batch.

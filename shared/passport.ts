@@ -86,6 +86,17 @@ export type DocumentDto = {
 	versions: DocumentVersionDto[];
 };
 
+/** Extensible product attribute; the most specific level wins: instance over lot over revision over model */
+export type AttributeDto = {
+	key: string;
+	value: string;
+	unit: string | null;
+	/** Level the value comes from */
+	scope: DocumentScope;
+	visibility: RightName;
+	sourceSystem: SourceSystem;
+};
+
 /** Granularity of the identifier a passport is resolved from */
 export type Granularity = "model" | "lot" | "instance";
 
@@ -102,8 +113,9 @@ export type PassportDto = {
 	producedAt: string;
 	source: { system: SourceSystem; reference: string };
 	events: EventDto[];
+	attributes: AttributeDto[];
 	documents: DocumentDto[];
-	restricted: { events: number; documentVersions: number };
+	restricted: { events: number; documentVersions: number; attributes: number };
 	access: { rights: number; rightNames: RightName[] };
 	integrity: {
 		eventChainValid: boolean;
@@ -126,8 +138,9 @@ export type GroupPassportDto = {
 	lot: { code: string; producedAt: string; plant: string } | null;
 	/** Serial numbers need ReadManufacturing, the count is public */
 	instances: { count: number; serials: string[] | null };
+	attributes: AttributeDto[];
 	documents: DocumentDto[];
-	restricted: { documentVersions: number };
+	restricted: { documentVersions: number; attributes: number };
 	access: { rights: number; rightNames: RightName[] };
 	integrity: { snapshotHash: string; hashAlgorithm: "sha256" };
 };

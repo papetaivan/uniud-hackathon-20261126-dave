@@ -1,0 +1,18 @@
+[
+	{ "appliesTo": { "model": "9112a5f0-6be3-4a59-b6c7-e4ba4f1a8570" }, "key": "rated_power", "value": "35", "unit": "W", "visibility": "ReadPublic", "sourceSystem": "PMS" },
+	{ "appliesTo": { "model": "9112a5f0-6be3-4a59-b6c7-e4ba4f1a8570" }, "key": "energy_class", "value": "A+", "unit": null, "visibility": "ReadPublic", "sourceSystem": "PMS" },
+	{ "appliesTo": { "model": "9112a5f0-6be3-4a59-b6c7-e4ba4f1a8570" }, "key": "weight", "value": "18.5", "unit": "kg", "visibility": "ReadPublic", "sourceSystem": "PMS" },
+	{ "appliesTo": { "model": "9112a5f0-6be3-4a59-b6c7-e4ba4f1a8570" }, "key": "material_composition", "value": "Lamiera zincata 62%, ABS 21%, rame 9%, altro 8%", "unit": null, "visibility": "ReadPublic", "sourceSystem": "PMS" },
+	{ "appliesTo": { "model": "9112a5f0-6be3-4a59-b6c7-e4ba4f1a8570" }, "key": "recycled_content", "value": "28", "unit": "%", "visibility": "ReadPublic", "sourceSystem": "PMS" },
+	{ "appliesTo": { "model": "9112a5f0-6be3-4a59-b6c7-e4ba4f1a8570" }, "key": "ip_rating", "value": "IP44", "unit": null, "visibility": "ReadPublic", "sourceSystem": "PMS" },
+	{ "appliesTo": { "model": "9112a5f0-6be3-4a59-b6c7-e4ba4f1a8570" }, "key": "motor_supplier", "value": "Motori Brianza S.p.A.", "unit": null, "visibility": "ReadManufacturing", "sourceSystem": "PMS" },
+	{ "appliesTo": { "revision": "EU-230/1.1" }, "key": "rated_power", "value": "31", "unit": "W", "visibility": "ReadPublic", "sourceSystem": "PMS" },
+	{ "appliesTo": { "revision": "EU-230/1.1" }, "key": "energy_class", "value": "A++", "unit": null, "visibility": "ReadPublic", "sourceSystem": "PMS" },
+	{ "appliesTo": { "revision": "US-110/1.0" }, "key": "weight", "value": "41", "unit": "lb", "visibility": "ReadPublic", "sourceSystem": "PMS" },
+	{ "appliesTo": { "lot": "L2025-031" }, "key": "motor_batch", "value": "MB-2025-09", "unit": null, "visibility": "ReadManufacturing", "sourceSystem": "ERP" },
+	{ "appliesTo": { "instance": "VF300-000123" }, "key": "motor_serial", "value": "M-2026-55871", "unit": null, "visibility": "ReadService", "sourceSystem": "FSM" },
+	{ "appliesTo": { "model": "53c5c7d4-5ec8-4fc9-bd38-07fc5a0374a2" }, "key": "rated_power", "value": "12", "unit": "W", "visibility": "ReadPublic", "sourceSystem": "PMS" },
+	{ "appliesTo": { "model": "53c5c7d4-5ec8-4fc9-bd38-07fc5a0374a2" }, "key": "weight", "value": "2.4", "unit": "kg", "visibility": "ReadPublic", "sourceSystem": "PMS" },
+	{ "appliesTo": { "model": "53c5c7d4-5ec8-4fc9-bd38-07fc5a0374a2" }, "key": "energy_class", "value": "A", "unit": null, "visibility": "ReadPublic", "sourceSystem": "PMS" },
+	{ "appliesTo": { "model": "53c5c7d4-5ec8-4fc9-bd38-07fc5a0374a2" }, "key": "ip_rating", "value": "IP54", "unit": null, "visibility": "ReadPublic", "sourceSystem": "PMS" }
+]

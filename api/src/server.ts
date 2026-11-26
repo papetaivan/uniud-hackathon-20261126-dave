@@ -5,8 +5,10 @@ import { EVENT_TYPES, type ErrorDto, type GroupPassportDto, type NewDocumentVers
 import { ALL_RIGHTS, hasRights, Right } from "../../shared/rights.ts";
 import { createUser, deleteUser, findSessionUser, findUser, listUsers, SESSION_MAX_AGE, seedUsers, signIn, signOut, updateUser } from "./accounts.ts";
 import type { NewInstanceDto } from "../../shared/admin.ts";
+import { seedAttributes } from "./attributes.ts";
 import { listAudit, recordAudit } from "./audit.ts";
 import { scheduleBackups } from "./backup.ts";
+import { evaluateCompliance, loadProfiles } from "./compliance.ts";
 import { buildOverview, listDocuments, listEvents, listInstances, listModels, listNotaryRecords, listSources } from "./admin.ts";
 import { openDatabase } from "./db.ts";
 import { importErpSerials } from "./import/erp.ts";
@@ -22,6 +24,8 @@ const PORT = Number(process.env.PORT ?? 3000);
 const BACKUP_HOURS = Number(process.env.BACKUP_INTERVAL_HOURS ?? 6);
 const db = openDatabase(new URL("../passport.db", import.meta.url).pathname, seed);
 seedUsers(db, new Date().toISOString());
+seedAttributes(db);
+const profiles = loadProfiles();
 const app = Fastify({ logger: true, requestIdHeader: "x-correlation-id", genReqId: () => randomUUID() });
 
 declare module "fastify"
@@ -61,9 +65,7 @@ app.addHook("onResponse", async (request, reply) =>
 	const isProbe = request.method === "GET" && (route === "/api/health" || route === "/api/session");
 	const isAudited = request.method !== "GET" || request.user !== null || route?.endsWith("/content");
 	if (!route || isProbe || !isAudited)
-	{
 		return;
-	}
 
 	const params = request.params as { serial?: string; id?: number };
 	const body = request.body as { serial?: string; username?: string } | undefined;
@@ -106,9 +108,7 @@ function error(message: string): ErrorDto
 app.setErrorHandler((err: { validation?: unknown; message: string; statusCode?: number }, request, reply) =>
 {
 	if (err.validation)
-	{
 		return reply.code(400).send(error(err.message));
-	}
 
 	request.log.error(err);
 	return reply.code(err.statusCode ?? 500).send(error(err.statusCode ? err.message : "Internal server error"));
@@ -129,9 +129,7 @@ app.post<{ Body: LoginDto }>("/api/session", { schema: { body: loginBody } }, as
 {
 	const session = signIn(db, request.body.username, request.body.password, new Date());
 	if (!session)
-	{
 		return reply.code(401).send(error(`Wrong username or password for ${request.body.username}`));
-	}
 
 	return reply
 		.header("Set-Cookie", `session=${session.token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${SESSION_MAX_AGE}`)
@@ -142,9 +140,8 @@ app.delete("/api/session", async (request, reply) =>
 {
 	const token = sessionToken(request);
 	if (token)
-	{
 		signOut(db, token);
-	}
+
 	return reply.header("Set-Cookie", "session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0").send({ user: null, rights: Right.ReadPublic } satisfies SessionDto);
 });
 
@@ -159,9 +156,7 @@ app.get("/api/integrations/tolomeo", async () => checkTolomeo());
 app.post("/api/integrations/tolomeo/sync", async (request, reply) =>
 {
 	if (!hasRights(request.rights, Right.ManageIntegrations))
-	{
 		return reply.code(403).send(error("PMS synchronization requires the ManageIntegrations right"));
-	}
 
 	return syncTolomeoModels(db);
 });
@@ -172,9 +167,7 @@ app.get<{ Querystring: { resource?: string } }>(
 	async (request, reply) =>
 	{
 		if (!hasRights(request.rights, Right.ReadAudit))
-		{
 			return reply.code(403).send(error("Audit log requires the ReadAudit right"));
-		}
 
 		return listAudit(db, request.query.resource);
 	},
@@ -201,15 +194,11 @@ const newInstanceBody = {
 app.post<{ Body: NewInstanceDto }>("/api/instances", { schema: { body: newInstanceBody } }, async (request, reply) =>
 {
 	if (!hasRights(request.rights, Right.ManageIntegrations))
-	{
 		return reply.code(403).send(error("Creating instances requires the ManageIntegrations right"));
-	}
 
 	const outcome = createInstance(db, request.body, new Date().toISOString());
 	if (outcome.result === "rejected")
-	{
 		return reply.code(422).send(error(outcome.reason));
-	}
 
 	return reply.code(outcome.result === "created" ? 201 : 200).send({ serial: request.body.serial, result: outcome.result });
 });
@@ -219,13 +208,10 @@ app.addContentTypeParser("text/csv", { parseAs: "string" }, (_request, body, don
 app.post<{ Body: string }>("/api/imports/erp", async (request, reply) =>
 {
 	if (!hasRights(request.rights, Right.ManageIntegrations))
-	{
 		return reply.code(403).send(error("Importing ERP serials requires the ManageIntegrations right"));
-	}
+
 	if (typeof request.body !== "string")
-	{
 		return reply.code(415).send(error(`ERP import expects text/csv, got ${request.headers["content-type"]}`));
-	}
 
 	return importErpSerials(db, request.body, new Date().toISOString());
 });
@@ -233,9 +219,7 @@ app.post<{ Body: string }>("/api/imports/erp", async (request, reply) =>
 app.get("/api/notary", async (request, reply) =>
 {
 	if (!hasRights(request.rights, Right.ReadAudit))
-	{
 		return reply.code(403).send(error("Notary registry requires the ReadAudit right"));
-	}
 
 	return listNotaryRecords(db);
 });
@@ -244,9 +228,7 @@ async function servePassport(request: FastifyRequest<SerialRequest>, reply: Fast
 {
 	const instance = findInstance(db, request.params.serial);
 	if (!instance)
-	{
 		return reply.code(404).send(error(`No product with serial number ${request.params.serial}`));
-	}
 
 	const rights = viewRights(request);
 	const passport = buildPassport(db, instance, rights);
@@ -285,9 +267,7 @@ function serveGroupPassport(build: (id: string, rights: number) => GroupPassport
 	{
 		const passport = build(request.params.id, viewRights(request));
 		if (!passport)
-		{
 			return reply.code(404).send(error(`No passport for ${request.params.id}`));
-		}
 
 		notarize(db, {
 			resourceType: `${passport.granularity}_passport`,
@@ -313,9 +293,7 @@ app.get<SerialRequest>("/api/passports/:serial/export", passportSchema, async (r
 {
 	const instance = findInstance(db, request.params.serial);
 	if (!instance)
-	{
 		return reply.code(404).send(error(`No product with serial number ${request.params.serial}`));
-	}
 
 	const rights = viewRights(request);
 	const exported = buildExport(db, instance, rights, request.user?.username ?? null, new Date().toISOString());
@@ -335,9 +313,7 @@ app.get<SerialRequest>("/api/passports/:serial/events", { schema: { params: seri
 {
 	const instance = findInstance(db, request.params.serial);
 	if (!instance)
-	{
 		return reply.code(404).send(error(`No product with serial number ${request.params.serial}`));
-	}
 
 	return buildPassport(db, instance, viewRights(request)).events;
 });
@@ -346,25 +322,33 @@ app.get<SerialRequest>("/api/passports/:serial/documents", { schema: { params: s
 {
 	const instance = findInstance(db, request.params.serial);
 	if (!instance)
-	{
 		return reply.code(404).send(error(`No product with serial number ${request.params.serial}`));
-	}
 
 	return buildPassport(db, instance, viewRights(request)).documents;
+});
+
+app.get("/api/profiles", async () => profiles);
+
+app.get<SerialRequest>("/api/passports/:serial/compliance", { schema: { params: serialParams } }, async (request, reply) =>
+{
+	if (!hasRights(request.rights, Right.ReadManufacturing))
+		return reply.code(403).send(error("Profile validation requires the ReadManufacturing right"));
+
+	const instance = findInstance(db, request.params.serial);
+	if (!instance)
+		return reply.code(404).send(error(`No product with serial number ${request.params.serial}`));
+
+	return evaluateCompliance(buildPassport(db, instance, ALL_RIGHTS), profiles, new Date().toISOString());
 });
 
 app.get<SerialRequest>("/api/passports/:serial/integrity", { schema: { params: serialParams } }, async (request, reply) =>
 {
 	if (!hasRights(request.rights, Right.ReadAudit))
-	{
 		return reply.code(403).send(error("Integrity report requires the ReadAudit right"));
-	}
 
 	const instance = findInstance(db, request.params.serial);
 	if (!instance)
-	{
 		return reply.code(404).send(error(`No product with serial number ${request.params.serial}`));
-	}
 
 	return buildIntegrityReport(db, instance);
 });
@@ -390,22 +374,16 @@ app.post<SerialRequest & { Body: NewEventDto }>(
 	{
 		const { user } = request;
 		if (!user || !hasRights(user.rights, Right.WriteEvents))
-		{
 			return reply.code(403).send(error("Registering events requires the WriteEvents right"));
-		}
 
 		const instance = findInstance(db, request.params.serial);
 		if (!instance)
-		{
 			return reply.code(404).send(error(`No product with serial number ${request.params.serial}`));
-		}
 
 		const { correctsEventId } = request.body;
 		const isOwnEvent = loadEvents(db, instance.id).some((event) => event.id === correctsEventId);
 		if (correctsEventId !== undefined && !isOwnEvent)
-		{
 			return reply.code(400).send(error(`Event ${correctsEventId} to correct does not belong to ${instance.serial}`));
-		}
 
 		const author = { actor: user.name, organization: user.organization, sourceSystem: "TOLOMEO" as const };
 		const id = appendEvent(db, instance.id, { ...request.body, ...author }, new Date().toISOString());
@@ -424,13 +402,10 @@ app.get<{ Params: { id: number } }>(
 			| { visibility: number; mime_type: string; content: Uint8Array; hash: string }
 			| undefined;
 		if (!version)
-		{
 			return reply.code(404).send(error(`No document version ${request.params.id}`));
-		}
+
 		if (!hasRights(request.rights, version.visibility))
-		{
 			return reply.code(403).send(error(`Document version ${request.params.id} is not visible with rights ${request.rights}`));
-		}
 
 		return reply
 			.header("Content-Type", version.mime_type.startsWith("text/") ? `${version.mime_type}; charset=utf-8` : version.mime_type)
@@ -466,15 +441,11 @@ app.post<{ Body: NewDocumentVersionDto }>(
 	{
 		const { user } = request;
 		if (!user || !hasRights(user.rights, Right.WriteDocuments))
-		{
 			return reply.code(403).send(error("Publishing documents requires the WriteDocuments right"));
-		}
 
 		const outcome = publishVersion(db, request.body, user, new Date());
 		if (outcome.result === "rejected")
-		{
 			return reply.code(422).send(error(outcome.reason));
-		}
 
 		return reply.code(201).send({ versionId: outcome.versionId });
 	},
@@ -507,9 +478,8 @@ app.register(async (users) =>
 	users.addHook("onRequest", async (request, reply) =>
 	{
 		if (!hasRights(request.rights, Right.ManageUsers))
-		{
 			return reply.code(request.user ? 403 : 401).send(error("User management requires the ManageUsers right"));
-		}
+
 	});
 
 	users.get("/api/users", async () => listUsers(db));
@@ -518,9 +488,7 @@ app.register(async (users) =>
 	{
 		const id = createUser(db, request.body, new Date().toISOString());
 		if (id === null)
-		{
 			return reply.code(409).send(error(`Username ${request.body.username} is already taken`));
-		}
 
 		return reply.code(201).send(findUser(db, id));
 	});
@@ -529,14 +497,11 @@ app.register(async (users) =>
 	{
 		const { id } = request.params;
 		if (!findUser(db, id))
-		{
 			return reply.code(404).send(error(`No user ${id}`));
-		}
+
 		// Hence at least one account can always manage users
 		if (id === request.user!.id && !hasRights(request.body.rights, Right.ManageUsers))
-		{
 			return reply.code(400).send(error(`User ${id} cannot remove ManageUsers from their own account`));
-		}
 
 		updateUser(db, id, request.body);
 		return findUser(db, id);
@@ -546,13 +511,10 @@ app.register(async (users) =>
 	{
 		const { id } = request.params;
 		if (!findUser(db, id))
-		{
 			return reply.code(404).send(error(`No user ${id}`));
-		}
+
 		if (id === request.user!.id)
-		{
 			return reply.code(400).send(error(`User ${id} cannot delete their own account`));
-		}
 
 		deleteUser(db, id);
 		return reply.code(204).send();

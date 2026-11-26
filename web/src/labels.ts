@@ -1,3 +1,4 @@
+import type { CheckStatus, FieldRequirement, ProfileDto, ProfileOutcome } from "../../shared/compliance.ts";
 import type { DocumentScope, EventType, LifecycleStatus, SourceSystem } from "../../shared/passport.ts";
 import { PRESETS, type PresetName, type RightName } from "../../shared/rights.ts";
 
@@ -87,6 +88,34 @@ export const DOCUMENT_STATUS_LABELS = {
 	superseded: "Sostituita",
 	withdrawn: "Ritirata",
 } as const;
+
+export const OUTCOME_LABELS: Record<ProfileOutcome, string> = {
+	conformant: "Conforme al profilo tecnico",
+	incomplete: "Incompleto",
+	invalid: "Non valido",
+	not_applicable: "Non applicabile",
+};
+
+export const REQUIREMENT_LABELS: Record<FieldRequirement, string> = {
+	required: "obbligatorio",
+	optional: "opzionale",
+	reserved: "riservato",
+	derived: "derivato",
+	not_applicable: "non applicabile",
+};
+
+export const CHECK_LABELS: Record<CheckStatus, string> = {
+	ok: "ok",
+	missing: "mancante",
+	invalid: "non valido",
+	skipped: "assente",
+};
+
+export const PROFILE_KIND_LABELS: Record<ProfileDto["kind"], string> = {
+	company: "Aziendale",
+	regulatory: "Normativo",
+	customer: "Cliente",
+};
 
 export function formatDate(iso: string): string
 {

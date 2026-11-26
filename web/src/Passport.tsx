@@ -3,6 +3,8 @@ import QRCode from "qrcode";
 import type { PassportDto } from "../../shared/passport.ts";
 import { hasRights, Right } from "../../shared/rights.ts";
 import { passportUrl } from "./api.ts";
+import { Attributes } from "./Attributes.tsx";
+import { Compliance } from "./Compliance.tsx";
 import { Documents } from "./Documents.tsx";
 import { EventForm } from "./EventForm.tsx";
 import { Integrity } from "./Integrity.tsx";
@@ -37,7 +39,7 @@ export function Passport({ passport, onChanged }: Props)
 	const [showJson, setShowJson] = useState(false);
 	const { restricted } = passport;
 	const { rights } = passport.access;
-	const hasRestricted = restricted.events > 0 || restricted.documentVersions > 0;
+	const hasRestricted = restricted.events > 0 || restricted.documentVersions > 0 || restricted.attributes > 0;
 
 	const identity: [string, ReactNode][] = [
 		["Modello", <a key="model" href={`/p/model/${encodeURIComponent(passport.model.pmsId)}`} className="text-teal-dark hover:underline">{passport.model.name} · {passport.model.family}</a>],
@@ -78,8 +80,8 @@ export function Passport({ passport, onChanged }: Props)
 
 			{hasRestricted && (
 				<div className="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm text-indigo-800">
-					🔒 {restricted.events} eventi e {restricted.documentVersions} versioni di documenti sono riservati e non vengono inviati
-					con i diritti attuali.
+					🔒 {restricted.events} eventi, {restricted.documentVersions} versioni di documenti e {restricted.attributes} attributi sono riservati
+					e non vengono inviati con i diritti attuali.
 				</div>
 			)}
 
@@ -117,9 +119,17 @@ export function Passport({ passport, onChanged }: Props)
 									))}
 								</dl>
 							</Card>
+							<Card title="Attributi">
+								<Attributes attributes={passport.attributes} />
+							</Card>
 							<Card title="Documenti">
 								<Documents documents={passport.documents} />
 							</Card>
+							{hasRights(rights, Right.ReadManufacturing) && (
+								<Card title="Profili di conformità">
+									<Compliance key={passport.integrity.snapshotHash} serial={passport.serialNumber} />
+								</Card>
+							)}
 							<Card title="Integrità">
 								<Integrity key={passport.integrity.snapshotHash} passport={passport} />
 							</Card>

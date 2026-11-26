@@ -13,6 +13,9 @@ export const TARGET_QUERIES: Record<DocumentScope, string> = {
 	instance: "SELECT id FROM instances WHERE serial = ?",
 };
 
+/** Product a passport is built for; levels below its granularity are null */
+export type ProductTarget = { model: number; revision: number | null; lot: number | null; instance: number | null };
+
 export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
 
 /** Accepted types and the check that the content really is of that type; HTML and SVG are excluded, they could run scripts */
@@ -41,37 +44,27 @@ export function publishVersion(db: DatabaseSync, input: NewDocumentVersionDto, p
 	const content = Buffer.from(input.contentBase64, "base64");
 	const check = CONTENT_CHECKS[input.mimeType];
 	if (!check)
-	{
 		return rejected(`Type ${input.mimeType} is not accepted, allowed: ${DOCUMENT_TYPES.join(", ")}`);
-	}
+
 	if (content.length === 0 || content.length > MAX_DOCUMENT_BYTES)
-	{
 		return rejected(`File of ${content.length} bytes, allowed from 1 byte to ${MAX_DOCUMENT_BYTES}`);
-	}
+
 	if (!check(content))
-	{
 		return rejected(`Content does not match the declared type ${input.mimeType}`);
-	}
 
 	const targets = db.prepare(TARGET_QUERIES[input.scope]).all(input.target) as { id: number }[];
 	if (targets.length !== 1)
-	{
 		return rejected(`${input.scope} ${input.target} ${targets.length === 0 ? "does not exist" : `matches ${targets.length} records`}`);
-	}
 
 	const isNewDocument = input.documentId === undefined;
 	if (isNewDocument && (!input.title || !input.type))
-	{
 		return rejected("A new document needs a title and a type");
-	}
+
 	if (!isNewDocument && !db.prepare("SELECT 1 FROM documents WHERE id = ?").get(input.documentId!))
-	{
 		return rejected(`Document ${input.documentId} does not exist`);
-	}
+
 	if (!isNewDocument && db.prepare("SELECT 1 FROM document_versions WHERE document_id = ? AND version = ?").get(input.documentId!, input.version))
-	{
 		return rejected(`Document ${input.documentId} already has version ${input.version}`);
-	}
 
 	const targetId = targets[0].id;
 	db.exec("BEGIN");

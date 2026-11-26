@@ -177,6 +177,21 @@ CREATE TABLE IF NOT EXISTS document_publications (
 );
 `;
 
+/** Applied on every start: attributes beyond the base model, set at any level and inherited downwards */
+const ATTRIBUTES_SCHEMA = `
+CREATE TABLE IF NOT EXISTS product_attributes (
+	id INTEGER PRIMARY KEY,
+	scope TEXT NOT NULL CHECK (scope IN ('model', 'revision', 'lot', 'instance')),
+	target_id INTEGER NOT NULL,
+	key TEXT NOT NULL,
+	value TEXT NOT NULL,
+	unit TEXT,
+	visibility INTEGER NOT NULL,
+	source_system TEXT NOT NULL,
+	UNIQUE (scope, target_id, key)
+);
+`;
+
 export function openDatabase(path: string, seed: (db: DatabaseSync) => void): DatabaseSync
 {
 	const isNew = !existsSync(path);
@@ -185,10 +200,9 @@ export function openDatabase(path: string, seed: (db: DatabaseSync) => void): Da
 	db.exec(ACCOUNTS_SCHEMA);
 	db.exec(AUDIT_SCHEMA);
 	db.exec(PUBLICATIONS_SCHEMA);
+	db.exec(ATTRIBUTES_SCHEMA);
 	if (!isNew)
-	{
 		return db;
-	}
 
 	db.exec("BEGIN");
 	db.exec(SCHEMA);

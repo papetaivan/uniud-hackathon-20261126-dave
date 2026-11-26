@@ -11,7 +11,9 @@ import type {
 	SourceSystem,
 } from "../../shared/passport.ts";
 import { hasRights, Right, type RightName, rightNames } from "../../shared/rights.ts";
+import { loadAttributes } from "./attributes.ts";
 import { listAudit } from "./audit.ts";
+import type { ProductTarget } from "./documents.ts";
 import { deriveStatus, type EventRow, findBrokenEvent, loadEvents } from "./events.ts";
 import { canonicalJson, sha256 } from "./hash.ts";
 
@@ -64,10 +66,7 @@ type VersionRow = {
 	applicable: boolean;
 };
 
-/** What a passport shows documents for; levels below the passport's own granularity are null */
-type VersionTarget = { model: number; revision: number | null; lot: number | null; instance: number | null };
-
-function instanceTarget(instance: InstanceRow): VersionTarget
+function instanceTarget(instance: InstanceRow): ProductTarget
 {
 	return { model: instance.model_id, revision: instance.revision_id, lot: instance.lot_id, instance: instance.id };
 }
@@ -95,7 +94,7 @@ export function findInstance(db: DatabaseSync, serial: string): InstanceRow | un
  * Documents with at least one version applicable to the target (own or inherited from model, revision, lot).
  * Other product-level versions of those documents come along as history, flagged as not applicable.
  */
-function loadVersions(db: DatabaseSync, target: VersionTarget): VersionRow[]
+function loadVersions(db: DatabaseSync, target: ProductTarget): VersionRow[]
 {
 	const applies = `(
 		(dv.scope = 'model' AND dv.target_id = $model)
@@ -184,6 +183,7 @@ export function buildPassport(db: DatabaseSync, instance: InstanceRow, rights: n
 {
 	const events = loadEvents(db, instance.id);
 	const versions = loadVersions(db, instanceTarget(instance));
+	const attributes = loadAttributes(db, instanceTarget(instance), rights);
 	const visibleEvents = events.filter((event) => hasRights(rights, event.visibility));
 	const visibleVersions = versions.filter((version) => hasRights(rights, version.visibility));
 	const correctedBy = correctedByMap(events);
@@ -210,8 +210,13 @@ export function buildPassport(db: DatabaseSync, instance: InstanceRow, rights: n
 		events: visibleEvents
 			.toSorted((a, b) => a.occurred_at.localeCompare(b.occurred_at))
 			.map((event) => toEventDto(event, correctedBy)),
+		attributes: attributes.visible,
 		documents: toDocumentDtos(visibleVersions),
-		restricted: { events: events.length - visibleEvents.length, documentVersions: versions.length - visibleVersions.length },
+		restricted: {
+			events: events.length - visibleEvents.length,
+			documentVersions: versions.length - visibleVersions.length,
+			attributes: attributes.restricted,
+		},
 		access: { rights, rightNames: rightNames(rights) },
 	};
 
@@ -305,7 +310,9 @@ function buildGroupPassport(db: DatabaseSync, granularity: "model" | "lot", grou
 		WHERE v.model_id = $model AND ($lot IS NULL OR i.lot_id = $lot)
 		ORDER BY i.serial
 	`).all({ model: group.model_id, lot: group.lot_id }) as { serial: string }[]).map((row) => row.serial);
-	const versions = loadVersions(db, { model: group.model_id, revision: group.revision_id, lot: group.lot_id, instance: null });
+	const target = { model: group.model_id, revision: group.revision_id, lot: group.lot_id, instance: null };
+	const versions = loadVersions(db, target);
+	const attributes = loadAttributes(db, target, rights);
 	const visibleVersions = versions.filter((version) => hasRights(rights, version.visibility));
 	const identifier = granularity === "model" ? group.pms_id : group.lot_code!;
 
@@ -322,8 +329,9 @@ function buildGroupPassport(db: DatabaseSync, granularity: "model" | "lot", grou
 		})),
 		lot: group.lot_code === null ? null : { code: group.lot_code, producedAt: group.lot_produced_at!, plant: group.plant! },
 		instances: { count: serials.length, serials: hasRights(rights, Right.ReadManufacturing) ? serials : null },
+		attributes: attributes.visible,
 		documents: toDocumentDtos(visibleVersions),
-		restricted: { documentVersions: versions.length - visibleVersions.length },
+		restricted: { documentVersions: versions.length - visibleVersions.length, attributes: attributes.restricted },
 		access: { rights, rightNames: rightNames(rights) },
 	};
 	return { ...body, integrity: { snapshotHash: sha256(canonicalJson(body)), hashAlgorithm: "sha256" } };

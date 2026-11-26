@@ -1,5 +1,6 @@
 import type { GroupPassportDto } from "../../shared/passport.ts";
 import { groupPassportUrl } from "./api.ts";
+import { Attributes } from "./Attributes.tsx";
 import { Documents } from "./Documents.tsx";
 import { formatDate, RIGHT_LABELS } from "./labels.ts";
 import { Card, QrCode } from "./Passport.tsx";
@@ -31,9 +32,10 @@ export function GroupPassport({ passport }: { passport: GroupPassportDto })
 				<QrCode url={passport.passportUrl} />
 			</section>
 
-			{passport.restricted.documentVersions > 0 && (
+			{(passport.restricted.documentVersions > 0 || passport.restricted.attributes > 0) && (
 				<div className="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm text-indigo-800">
-					🔒 {passport.restricted.documentVersions} versioni di documenti sono riservate e non vengono inviate con i diritti attuali.
+					🔒 {passport.restricted.documentVersions} versioni di documenti e {passport.restricted.attributes} attributi sono riservati e non
+					vengono inviati con i diritti attuali.
 				</div>
 			)}
 
@@ -87,6 +89,9 @@ export function GroupPassport({ passport }: { passport: GroupPassportDto })
 							<div><dt className="text-xs text-slate-500">ID modello PMS</dt><dd><code className="text-xs">{passport.model.pmsId}</code></dd></div>
 							<div><dt className="text-xs text-slate-500">Hash dello snapshot</dt><dd className="break-all font-mono text-[10px]">{passport.integrity.snapshotHash}</dd></div>
 						</dl>
+					</Card>
+					<Card title="Attributi">
+						<Attributes attributes={passport.attributes} />
 					</Card>
 					<Card title="Documenti">
 						<Documents documents={passport.documents} />
