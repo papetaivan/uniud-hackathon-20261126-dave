@@ -1,5 +1,8 @@
 {
-	"manufacturer": { "name": "Edilvent S.r.l. (demo)", "country": "IT" },
+	"manufacturer": {
+		"name": "Edilvent S.r.l. (demo)",
+		"country": "IT"
+	},
 	"models": [
 		{
 			"uuid": "9112a5f0-6be3-4a59-b6c7-e4ba4f1a8570",
@@ -11,15 +14,50 @@
 					"code": "EU-230",
 					"name": "230 V / 50 Hz, mercato UE",
 					"revisions": [
-						{ "code": "1.0", "status": "obsolete", "validFrom": "2025-03-01", "validTo": "2026-02-28" },
-						{ "code": "1.1", "status": "approved", "validFrom": "2026-03-01", "validTo": null }
+						{
+							"code": "1.0",
+							"status": "obsolete",
+							"validFrom": "2025-03-01",
+							"validTo": "2026-02-28"
+						},
+						{
+							"code": "1.1",
+							"status": "approved",
+							"validFrom": "2026-03-01",
+							"validTo": null
+						}
 					]
 				},
 				{
 					"code": "US-110",
 					"name": "110 V / 60 Hz, mercato USA",
 					"revisions": [
-						{ "code": "1.0", "status": "approved", "validFrom": "2025-06-01", "validTo": null }
+						{
+							"code": "1.0",
+							"status": "approved",
+							"validFrom": "2025-06-01",
+							"validTo": null
+						}
+					]
+				}
+			]
+		},
+		{
+			"uuid": "53c5c7d4-5ec8-4fc9-bd38-07fc5a0374a2",
+			"name": "SmartTilt A2",
+			"family": "Automazione serramenti",
+			"description": "Attuatore elettrico per finestre a vasistas con sensore pioggia e modulo NFC",
+			"variants": [
+				{
+					"code": "24V-DC",
+					"name": "24 V DC, montaggio a telaio",
+					"revisions": [
+						{
+							"code": "2.0",
+							"status": "approved",
+							"validFrom": "2026-01-15",
+							"validTo": null
+						}
 					]
 				}
 			]

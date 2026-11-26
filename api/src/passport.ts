@@ -102,12 +102,17 @@ function loadVersions(db: DatabaseSync, instance: InstanceRow): VersionRow[]
 	return rows.map((row) => ({ ...row, applicable: row.applicable === 1 }));
 }
 
-function visibilityName(mask: number): RightName
+export function correctedByMap(events: EventRow[]): Map<number, number>
+{
+	return new Map(events.flatMap((event) => (event.corrects_event_id === null ? [] : [[event.corrects_event_id, event.id]])));
+}
+
+export function visibilityName(mask: number): RightName
 {
 	return rightNames(mask)[0];
 }
 
-function toEventDto(event: EventRow, correctedBy: Map<number, number>): EventDto
+export function toEventDto(event: EventRow, correctedBy: Map<number, number>): EventDto
 {
 	return {
 		id: event.id,
@@ -157,7 +162,7 @@ export function buildPassport(db: DatabaseSync, instance: InstanceRow, rights: n
 	const versions = loadVersions(db, instance);
 	const visibleEvents = events.filter((event) => hasRights(rights, event.visibility));
 	const visibleVersions = versions.filter((version) => hasRights(rights, version.visibility));
-	const correctedBy = new Map(events.flatMap((event) => (event.corrects_event_id === null ? [] : [[event.corrects_event_id, event.id]])));
+	const correctedBy = correctedByMap(events);
 
 	const body = {
 		serialNumber: instance.serial,

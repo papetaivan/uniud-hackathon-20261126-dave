@@ -45,7 +45,7 @@ export function RightsPanel({ rights, onChange }: Props)
 			</div>
 
 			<div className="rounded-md bg-navy-light px-3 py-2 font-mono text-xs text-slate-300">
-				rights = {rights} = 0b{rights.toString(2).padStart(7, "0")}
+				rights = {rights} = 0b{rights.toString(2).padStart(8, "0")}
 			</div>
 
 			<p className="text-[11px] leading-relaxed text-slate-400">

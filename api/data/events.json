@@ -1,18 +1,3062 @@
 [
-	{ "key": "a1", "serial": "VF300-000123", "type": "production", "occurredAt": "2025-10-14T08:12:00Z", "actor": "Linea 2", "organization": "Edilvent S.r.l.", "sourceSystem": "MES", "description": "Assemblaggio completato", "visibility": "ReadPublic" },
-	{ "key": "a2", "serial": "VF300-000123", "type": "test", "occurredAt": "2025-10-14T09:40:00Z", "actor": "Banco collaudo BC-04", "organization": "Edilvent S.r.l.", "sourceSystem": "MES", "description": "Collaudo di fine linea superato", "details": { "portata": "298 m³/h", "assorbimento": "41 W", "esito": "OK" }, "visibility": "ReadManufacturing" },
-	{ "key": "a3", "serial": "VF300-000123", "type": "shipment", "occurredAt": "2025-10-20T07:00:00Z", "actor": "Logistica", "organization": "Edilvent S.r.l.", "sourceSystem": "ERP", "description": "Spedito al distributore", "details": { "ordine": "4500012345", "destinatario": "Termoidraulica Nord S.p.A." }, "visibility": "ReadOwner" },
-	{ "key": "a4", "serial": "VF300-000123", "type": "installation", "occurredAt": "2025-11-03T10:00:00Z", "recordedAt": "2025-11-03T18:20:00Z", "actor": "M. Rossi", "organization": "Impianti Rossi S.n.c.", "sourceSystem": "FSM", "description": "Installazione in edificio residenziale", "details": { "sito": "Pordenone (PN)" }, "visibility": "ReadPublic" },
-	{ "key": "a5", "serial": "VF300-000123", "type": "installation", "occurredAt": "2025-11-04T10:00:00Z", "recordedAt": "2025-11-05T09:00:00Z", "actor": "M. Rossi", "organization": "Impianti Rossi S.n.c.", "sourceSystem": "FSM", "description": "Correzione: data di installazione errata, era il 4 novembre", "details": { "sito": "Pordenone (PN)", "motivo": "errore di inserimento" }, "visibility": "ReadPublic", "corrects": "a4" },
-	{ "key": "a6", "serial": "VF300-000123", "type": "commissioning", "occurredAt": "2025-11-04T15:30:00Z", "actor": "M. Rossi", "organization": "Impianti Rossi S.n.c.", "sourceSystem": "TOLOMEO", "description": "Messa in servizio, dispositivo collegato a ToloMEO Cloud", "visibility": "ReadPublic" },
-	{ "key": "a7", "serial": "VF300-000123", "type": "software_update", "occurredAt": "2026-02-10T02:00:00Z", "actor": "ToloMEO OTA", "organization": "Edilvent S.r.l.", "sourceSystem": "TOLOMEO", "description": "Aggiornamento firmware controller 2.4.1 → 2.5.0", "details": { "firmware": "2.5.0" }, "visibility": "ReadOwner" },
-	{ "key": "a8", "serial": "VF300-000123", "type": "component_replacement", "occurredAt": "2026-09-18T11:00:00Z", "actor": "L. Bianchi", "organization": "Centro Assistenza Friuli", "sourceSystem": "FSM", "description": "Sostituzione motore ventilatore di mandata (la revisione di produzione resta 1.0)", "details": { "rimosso": "Motore EC-140 s/n M-88121", "installato": "Motore EC-140B s/n M-90377", "motivo": "cuscinetto rumoroso", "destinazione": "rigenerazione" }, "visibility": "ReadService" },
-	{ "key": "b1", "serial": "VF300-000124", "type": "production", "occurredAt": "2025-10-14T08:31:00Z", "actor": "Linea 2", "organization": "Edilvent S.r.l.", "sourceSystem": "MES", "description": "Assemblaggio completato", "visibility": "ReadPublic" },
-	{ "key": "b2", "serial": "VF300-000124", "type": "test", "occurredAt": "2025-10-14T10:05:00Z", "actor": "Banco collaudo BC-04", "organization": "Edilvent S.r.l.", "sourceSystem": "MES", "description": "Collaudo di fine linea superato", "details": { "portata": "301 m³/h", "assorbimento": "40 W", "esito": "OK" }, "visibility": "ReadManufacturing" },
-	{ "key": "b3", "serial": "VF300-000124", "type": "installation", "occurredAt": "2025-12-01T09:00:00Z", "actor": "Clima Service", "organization": "Clima Service S.r.l.", "sourceSystem": "FSM", "description": "Installazione in edificio commerciale", "visibility": "ReadPublic" },
-	{ "key": "b4", "serial": "VF300-000124", "type": "decommissioning", "occurredAt": "2026-10-02T09:00:00Z", "actor": "Clima Service", "organization": "Clima Service S.r.l.", "sourceSystem": "FSM", "description": "Dismissione per ristrutturazione dell'edificio", "visibility": "ReadPublic" },
-	{ "key": "b5", "serial": "VF300-000124", "type": "recycling", "occurredAt": "2026-10-20T14:00:00Z", "actor": "EcoRAEE", "organization": "EcoRAEE Consorzio", "sourceSystem": "TOLOMEO", "description": "Disassemblaggio e avvio a riciclo", "details": { "acciaio": "18.2 kg", "rame": "1.1 kg", "scheda elettronica": "RAEE R4" }, "visibility": "ReadPublic" },
-	{ "key": "c1", "serial": "VF300-000287", "type": "production", "occurredAt": "2026-03-20T07:50:00Z", "actor": "Linea 1", "organization": "Edilvent S.r.l.", "sourceSystem": "MES", "description": "Assemblaggio completato", "visibility": "ReadPublic" },
-	{ "key": "c2", "serial": "VF300-000287", "type": "test", "occurredAt": "2026-03-20T09:15:00Z", "actor": "Banco collaudo BC-01", "organization": "Edilvent S.r.l.", "sourceSystem": "MES", "description": "Collaudo di fine linea superato", "details": { "portata": "305 m³/h", "assorbimento": "37 W", "esito": "OK" }, "visibility": "ReadManufacturing" },
-	{ "key": "c3", "serial": "VF300-000287", "type": "release", "occurredAt": "2026-03-25T12:00:00Z", "actor": "Qualità", "organization": "Edilvent S.r.l.", "sourceSystem": "ERP", "description": "Rilasciato a magazzino, immesso sul mercato", "visibility": "ReadPublic" }
+	{
+		"key": "a1",
+		"serial": "VF300-000123",
+		"type": "production",
+		"occurredAt": "2025-10-14T08:12:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "a2",
+		"serial": "VF300-000123",
+		"type": "test",
+		"occurredAt": "2025-10-14T09:40:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"portata": "298 m³/h",
+			"assorbimento": "41 W",
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "a3",
+		"serial": "VF300-000123",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500012345",
+			"destinatario": "Termoidraulica Nord S.p.A."
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "a4",
+		"serial": "VF300-000123",
+		"type": "installation",
+		"occurredAt": "2025-11-03T10:00:00Z",
+		"recordedAt": "2025-11-03T18:20:00Z",
+		"actor": "M. Rossi",
+		"organization": "Impianti Rossi S.n.c.",
+		"sourceSystem": "FSM",
+		"description": "Installazione in edificio residenziale",
+		"details": {
+			"sito": "Pordenone (PN)"
+		},
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "a5",
+		"serial": "VF300-000123",
+		"type": "installation",
+		"occurredAt": "2025-11-04T10:00:00Z",
+		"recordedAt": "2025-11-05T09:00:00Z",
+		"actor": "M. Rossi",
+		"organization": "Impianti Rossi S.n.c.",
+		"sourceSystem": "FSM",
+		"description": "Correzione: data di installazione errata, era il 4 novembre",
+		"details": {
+			"sito": "Pordenone (PN)",
+			"motivo": "errore di inserimento"
+		},
+		"visibility": "ReadPublic",
+		"corrects": "a4"
+	},
+	{
+		"key": "a6",
+		"serial": "VF300-000123",
+		"type": "commissioning",
+		"occurredAt": "2025-11-04T15:30:00Z",
+		"actor": "M. Rossi",
+		"organization": "Impianti Rossi S.n.c.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Messa in servizio, dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "a7",
+		"serial": "VF300-000123",
+		"type": "software_update",
+		"occurredAt": "2026-02-10T02:00:00Z",
+		"actor": "ToloMEO OTA",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Aggiornamento firmware controller 2.4.1 → 2.5.0",
+		"details": {
+			"firmware": "2.5.0"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "a8",
+		"serial": "VF300-000123",
+		"type": "component_replacement",
+		"occurredAt": "2026-09-18T11:00:00Z",
+		"actor": "L. Bianchi",
+		"organization": "Centro Assistenza Friuli",
+		"sourceSystem": "FSM",
+		"description": "Sostituzione motore ventilatore di mandata (la revisione di produzione resta 1.0)",
+		"details": {
+			"rimosso": "Motore EC-140 s/n M-88121",
+			"installato": "Motore EC-140B s/n M-90377",
+			"motivo": "cuscinetto rumoroso",
+			"destinazione": "rigenerazione"
+		},
+		"visibility": "ReadService"
+	},
+	{
+		"key": "b1",
+		"serial": "VF300-000124",
+		"type": "production",
+		"occurredAt": "2025-10-14T08:31:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "b2",
+		"serial": "VF300-000124",
+		"type": "test",
+		"occurredAt": "2025-10-14T10:05:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"portata": "301 m³/h",
+			"assorbimento": "40 W",
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "b3",
+		"serial": "VF300-000124",
+		"type": "installation",
+		"occurredAt": "2025-12-01T09:00:00Z",
+		"actor": "Clima Service",
+		"organization": "Clima Service S.r.l.",
+		"sourceSystem": "FSM",
+		"description": "Installazione in edificio commerciale",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "b4",
+		"serial": "VF300-000124",
+		"type": "decommissioning",
+		"occurredAt": "2026-10-02T09:00:00Z",
+		"actor": "Clima Service",
+		"organization": "Clima Service S.r.l.",
+		"sourceSystem": "FSM",
+		"description": "Dismissione per ristrutturazione dell'edificio",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "b5",
+		"serial": "VF300-000124",
+		"type": "recycling",
+		"occurredAt": "2026-10-20T14:00:00Z",
+		"actor": "EcoRAEE",
+		"organization": "EcoRAEE Consorzio",
+		"sourceSystem": "TOLOMEO",
+		"description": "Disassemblaggio e avvio a riciclo",
+		"details": {
+			"acciaio": "18.2 kg",
+			"rame": "1.1 kg",
+			"scheda elettronica": "RAEE R4"
+		},
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "c1",
+		"serial": "VF300-000287",
+		"type": "production",
+		"occurredAt": "2026-03-20T07:50:00Z",
+		"actor": "Linea 1",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "c2",
+		"serial": "VF300-000287",
+		"type": "test",
+		"occurredAt": "2026-03-20T09:15:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"portata": "305 m³/h",
+			"assorbimento": "37 W",
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "c3",
+		"serial": "VF300-000287",
+		"type": "release",
+		"occurredAt": "2026-03-25T12:00:00Z",
+		"actor": "Qualità",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Rilasciato a magazzino, immesso sul mercato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000101-1",
+		"serial": "VF300-000101",
+		"type": "production",
+		"occurredAt": "2025-10-14T07:00:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000101-2",
+		"serial": "VF300-000101",
+		"type": "test",
+		"occurredAt": "2025-10-14T08:00:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000101-3",
+		"serial": "VF300-000101",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014001"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000102-1",
+		"serial": "VF300-000102",
+		"type": "production",
+		"occurredAt": "2025-10-14T07:09:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000102-2",
+		"serial": "VF300-000102",
+		"type": "test",
+		"occurredAt": "2025-10-14T08:09:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000103-1",
+		"serial": "VF300-000103",
+		"type": "production",
+		"occurredAt": "2025-10-14T07:18:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000103-2",
+		"serial": "VF300-000103",
+		"type": "test",
+		"occurredAt": "2025-10-14T08:18:00Z",
+		"actor": "Banco collaudo BC-03",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000103-3",
+		"serial": "VF300-000103",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014003"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000103-4",
+		"serial": "VF300-000103",
+		"type": "installation",
+		"occurredAt": "2025-11-05T09:30:00Z",
+		"actor": "Impianti Rossi S.n.c.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000103-5",
+		"serial": "VF300-000103",
+		"type": "commissioning",
+		"occurredAt": "2025-11-06T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000104-1",
+		"serial": "VF300-000104",
+		"type": "production",
+		"occurredAt": "2025-10-14T07:27:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000104-2",
+		"serial": "VF300-000104",
+		"type": "test",
+		"occurredAt": "2025-10-14T08:27:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000104-3",
+		"serial": "VF300-000104",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014004"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000104-4",
+		"serial": "VF300-000104",
+		"type": "installation",
+		"occurredAt": "2025-11-06T09:30:00Z",
+		"actor": "Impianti Rossi S.n.c.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000104-5",
+		"serial": "VF300-000104",
+		"type": "commissioning",
+		"occurredAt": "2025-11-07T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000105-1",
+		"serial": "VF300-000105",
+		"type": "production",
+		"occurredAt": "2025-10-14T07:36:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000105-2",
+		"serial": "VF300-000105",
+		"type": "test",
+		"occurredAt": "2025-10-14T08:36:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000105-3",
+		"serial": "VF300-000105",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014005"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000106-1",
+		"serial": "VF300-000106",
+		"type": "production",
+		"occurredAt": "2025-10-14T07:45:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000106-2",
+		"serial": "VF300-000106",
+		"type": "test",
+		"occurredAt": "2025-10-14T08:45:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000107-1",
+		"serial": "VF300-000107",
+		"type": "production",
+		"occurredAt": "2025-10-14T08:54:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000107-2",
+		"serial": "VF300-000107",
+		"type": "test",
+		"occurredAt": "2025-10-14T09:54:00Z",
+		"actor": "Banco collaudo BC-03",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000107-3",
+		"serial": "VF300-000107",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014007"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000107-4",
+		"serial": "VF300-000107",
+		"type": "installation",
+		"occurredAt": "2025-11-09T09:30:00Z",
+		"actor": "Impianti Rossi S.n.c.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000108-1",
+		"serial": "VF300-000108",
+		"type": "production",
+		"occurredAt": "2025-10-14T08:03:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000108-2",
+		"serial": "VF300-000108",
+		"type": "test",
+		"occurredAt": "2025-10-14T09:03:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000109-1",
+		"serial": "VF300-000109",
+		"type": "production",
+		"occurredAt": "2025-10-14T08:12:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000109-2",
+		"serial": "VF300-000109",
+		"type": "test",
+		"occurredAt": "2025-10-14T09:12:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000109-3",
+		"serial": "VF300-000109",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014009"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000110-1",
+		"serial": "VF300-000110",
+		"type": "production",
+		"occurredAt": "2025-10-14T08:21:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000110-2",
+		"serial": "VF300-000110",
+		"type": "test",
+		"occurredAt": "2025-10-14T09:21:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000110-3",
+		"serial": "VF300-000110",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014010"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000111-1",
+		"serial": "VF300-000111",
+		"type": "production",
+		"occurredAt": "2025-10-14T08:30:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000111-2",
+		"serial": "VF300-000111",
+		"type": "test",
+		"occurredAt": "2025-10-14T09:30:00Z",
+		"actor": "Banco collaudo BC-03",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000111-3",
+		"serial": "VF300-000111",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014011"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000111-4",
+		"serial": "VF300-000111",
+		"type": "installation",
+		"occurredAt": "2025-11-13T09:30:00Z",
+		"actor": "Impianti Rossi S.n.c.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000112-1",
+		"serial": "VF300-000112",
+		"type": "production",
+		"occurredAt": "2025-10-14T08:39:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000112-2",
+		"serial": "VF300-000112",
+		"type": "test",
+		"occurredAt": "2025-10-14T09:39:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000112-3",
+		"serial": "VF300-000112",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014012"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000112-4",
+		"serial": "VF300-000112",
+		"type": "installation",
+		"occurredAt": "2025-11-14T09:30:00Z",
+		"actor": "Impianti Rossi S.n.c.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000112-5",
+		"serial": "VF300-000112",
+		"type": "commissioning",
+		"occurredAt": "2025-11-15T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000113-1",
+		"serial": "VF300-000113",
+		"type": "production",
+		"occurredAt": "2025-10-14T09:48:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000113-2",
+		"serial": "VF300-000113",
+		"type": "test",
+		"occurredAt": "2025-10-14T10:48:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000113-3",
+		"serial": "VF300-000113",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014013"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000113-4",
+		"serial": "VF300-000113",
+		"type": "installation",
+		"occurredAt": "2025-11-15T09:30:00Z",
+		"actor": "Serramenti Nord",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000113-5",
+		"serial": "VF300-000113",
+		"type": "commissioning",
+		"occurredAt": "2025-11-16T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000113-6",
+		"serial": "VF300-000113",
+		"type": "preventive_maintenance",
+		"occurredAt": "2026-05-02T10:00:00Z",
+		"actor": "Centro Assistenza Friuli",
+		"organization": "Centro Assistenza Friuli",
+		"sourceSystem": "FSM",
+		"description": "Sostituzione filtri programmata",
+		"visibility": "ReadService"
+	},
+	{
+		"key": "g-VF300-000114-1",
+		"serial": "VF300-000114",
+		"type": "production",
+		"occurredAt": "2025-10-14T09:57:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000114-2",
+		"serial": "VF300-000114",
+		"type": "test",
+		"occurredAt": "2025-10-14T10:57:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000114-3",
+		"serial": "VF300-000114",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014014"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000114-4",
+		"serial": "VF300-000114",
+		"type": "installation",
+		"occurredAt": "2025-11-16T09:30:00Z",
+		"actor": "Impianti Rossi S.n.c.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000114-5",
+		"serial": "VF300-000114",
+		"type": "commissioning",
+		"occurredAt": "2025-11-17T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000115-1",
+		"serial": "VF300-000115",
+		"type": "production",
+		"occurredAt": "2025-10-14T09:06:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000115-2",
+		"serial": "VF300-000115",
+		"type": "test",
+		"occurredAt": "2025-10-14T10:06:00Z",
+		"actor": "Banco collaudo BC-03",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000115-3",
+		"serial": "VF300-000115",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014015"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000115-4",
+		"serial": "VF300-000115",
+		"type": "installation",
+		"occurredAt": "2025-11-17T09:30:00Z",
+		"actor": "Clima Service S.r.l.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000116-1",
+		"serial": "VF300-000116",
+		"type": "production",
+		"occurredAt": "2025-10-14T09:15:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000116-2",
+		"serial": "VF300-000116",
+		"type": "test",
+		"occurredAt": "2025-10-14T10:15:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000117-1",
+		"serial": "VF300-000117",
+		"type": "production",
+		"occurredAt": "2025-10-14T09:24:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000117-2",
+		"serial": "VF300-000117",
+		"type": "test",
+		"occurredAt": "2025-10-14T10:24:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000117-3",
+		"serial": "VF300-000117",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014017"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000118-1",
+		"serial": "VF300-000118",
+		"type": "production",
+		"occurredAt": "2025-10-14T09:33:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000118-2",
+		"serial": "VF300-000118",
+		"type": "test",
+		"occurredAt": "2025-10-14T10:33:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000118-3",
+		"serial": "VF300-000118",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014018"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000118-4",
+		"serial": "VF300-000118",
+		"type": "installation",
+		"occurredAt": "2025-11-20T09:30:00Z",
+		"actor": "Impianti Rossi S.n.c.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000119-1",
+		"serial": "VF300-000119",
+		"type": "production",
+		"occurredAt": "2025-10-14T10:42:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000119-2",
+		"serial": "VF300-000119",
+		"type": "test",
+		"occurredAt": "2025-10-14T11:42:00Z",
+		"actor": "Banco collaudo BC-03",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000119-3",
+		"serial": "VF300-000119",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014019"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000120-1",
+		"serial": "VF300-000120",
+		"type": "production",
+		"occurredAt": "2025-10-14T10:51:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000120-2",
+		"serial": "VF300-000120",
+		"type": "test",
+		"occurredAt": "2025-10-14T11:51:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000121-1",
+		"serial": "VF300-000121",
+		"type": "production",
+		"occurredAt": "2025-10-14T10:00:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000121-2",
+		"serial": "VF300-000121",
+		"type": "test",
+		"occurredAt": "2025-10-14T11:00:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000122-1",
+		"serial": "VF300-000122",
+		"type": "production",
+		"occurredAt": "2025-10-14T10:09:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000122-2",
+		"serial": "VF300-000122",
+		"type": "test",
+		"occurredAt": "2025-10-14T11:09:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000122-3",
+		"serial": "VF300-000122",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014022"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000125-1",
+		"serial": "VF300-000125",
+		"type": "production",
+		"occurredAt": "2025-10-14T11:36:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000125-2",
+		"serial": "VF300-000125",
+		"type": "test",
+		"occurredAt": "2025-10-14T12:36:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000125-3",
+		"serial": "VF300-000125",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014023"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000125-4",
+		"serial": "VF300-000125",
+		"type": "installation",
+		"occurredAt": "2025-11-27T09:30:00Z",
+		"actor": "Impianti Rossi S.n.c.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000125-5",
+		"serial": "VF300-000125",
+		"type": "commissioning",
+		"occurredAt": "2025-11-28T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000126-1",
+		"serial": "VF300-000126",
+		"type": "production",
+		"occurredAt": "2025-10-14T11:45:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000126-2",
+		"serial": "VF300-000126",
+		"type": "test",
+		"occurredAt": "2025-10-14T12:45:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000127-1",
+		"serial": "VF300-000127",
+		"type": "production",
+		"occurredAt": "2025-10-14T11:54:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000127-2",
+		"serial": "VF300-000127",
+		"type": "test",
+		"occurredAt": "2025-10-14T12:54:00Z",
+		"actor": "Banco collaudo BC-03",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000127-3",
+		"serial": "VF300-000127",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014025"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000127-4",
+		"serial": "VF300-000127",
+		"type": "installation",
+		"occurredAt": "2025-11-29T09:30:00Z",
+		"actor": "Impianti Rossi S.n.c.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000128-1",
+		"serial": "VF300-000128",
+		"type": "production",
+		"occurredAt": "2025-10-14T11:03:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000128-2",
+		"serial": "VF300-000128",
+		"type": "test",
+		"occurredAt": "2025-10-14T12:03:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000128-3",
+		"serial": "VF300-000128",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014026"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000129-1",
+		"serial": "VF300-000129",
+		"type": "production",
+		"occurredAt": "2025-10-14T11:12:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000129-2",
+		"serial": "VF300-000129",
+		"type": "test",
+		"occurredAt": "2025-10-14T12:12:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000129-3",
+		"serial": "VF300-000129",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014027"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000129-4",
+		"serial": "VF300-000129",
+		"type": "installation",
+		"occurredAt": "2025-12-01T09:30:00Z",
+		"actor": "Impianti Rossi S.n.c.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000130-1",
+		"serial": "VF300-000130",
+		"type": "production",
+		"occurredAt": "2025-10-14T11:21:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000130-2",
+		"serial": "VF300-000130",
+		"type": "test",
+		"occurredAt": "2025-10-14T12:21:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000130-3",
+		"serial": "VF300-000130",
+		"type": "shipment",
+		"occurredAt": "2025-10-20T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014028"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000130-4",
+		"serial": "VF300-000130",
+		"type": "installation",
+		"occurredAt": "2025-12-02T09:30:00Z",
+		"actor": "Serramenti Nord",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000280-1",
+		"serial": "VF300-000280",
+		"type": "production",
+		"occurredAt": "2026-03-20T07:00:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000280-2",
+		"serial": "VF300-000280",
+		"type": "test",
+		"occurredAt": "2026-03-20T08:00:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000280-3",
+		"serial": "VF300-000280",
+		"type": "shipment",
+		"occurredAt": "2026-03-26T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014029"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000281-1",
+		"serial": "VF300-000281",
+		"type": "production",
+		"occurredAt": "2026-03-20T07:09:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000281-2",
+		"serial": "VF300-000281",
+		"type": "test",
+		"occurredAt": "2026-03-20T08:09:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000281-3",
+		"serial": "VF300-000281",
+		"type": "shipment",
+		"occurredAt": "2026-03-26T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014030"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000281-4",
+		"serial": "VF300-000281",
+		"type": "installation",
+		"occurredAt": "2026-04-10T09:30:00Z",
+		"actor": "Clima Service S.r.l.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000281-5",
+		"serial": "VF300-000281",
+		"type": "commissioning",
+		"occurredAt": "2026-04-11T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000282-1",
+		"serial": "VF300-000282",
+		"type": "production",
+		"occurredAt": "2026-03-20T07:18:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000282-2",
+		"serial": "VF300-000282",
+		"type": "test",
+		"occurredAt": "2026-03-20T08:18:00Z",
+		"actor": "Banco collaudo BC-03",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000282-3",
+		"serial": "VF300-000282",
+		"type": "shipment",
+		"occurredAt": "2026-03-26T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014031"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000282-4",
+		"serial": "VF300-000282",
+		"type": "installation",
+		"occurredAt": "2026-04-11T09:30:00Z",
+		"actor": "Clima Service S.r.l.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000282-5",
+		"serial": "VF300-000282",
+		"type": "commissioning",
+		"occurredAt": "2026-04-12T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000283-1",
+		"serial": "VF300-000283",
+		"type": "production",
+		"occurredAt": "2026-03-20T07:27:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000283-2",
+		"serial": "VF300-000283",
+		"type": "test",
+		"occurredAt": "2026-03-20T08:27:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000283-3",
+		"serial": "VF300-000283",
+		"type": "shipment",
+		"occurredAt": "2026-03-26T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014032"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000283-4",
+		"serial": "VF300-000283",
+		"type": "installation",
+		"occurredAt": "2026-04-12T09:30:00Z",
+		"actor": "Clima Service S.r.l.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000284-1",
+		"serial": "VF300-000284",
+		"type": "production",
+		"occurredAt": "2026-03-20T07:36:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000284-2",
+		"serial": "VF300-000284",
+		"type": "test",
+		"occurredAt": "2026-03-20T08:36:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000284-3",
+		"serial": "VF300-000284",
+		"type": "shipment",
+		"occurredAt": "2026-03-26T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014033"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000285-1",
+		"serial": "VF300-000285",
+		"type": "production",
+		"occurredAt": "2026-03-20T07:45:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000285-2",
+		"serial": "VF300-000285",
+		"type": "test",
+		"occurredAt": "2026-03-20T08:45:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000285-3",
+		"serial": "VF300-000285",
+		"type": "shipment",
+		"occurredAt": "2026-03-26T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014034"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000286-1",
+		"serial": "VF300-000286",
+		"type": "production",
+		"occurredAt": "2026-03-20T08:54:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000286-2",
+		"serial": "VF300-000286",
+		"type": "test",
+		"occurredAt": "2026-03-20T09:54:00Z",
+		"actor": "Banco collaudo BC-03",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000288-1",
+		"serial": "VF300-000288",
+		"type": "production",
+		"occurredAt": "2026-03-20T08:12:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000288-2",
+		"serial": "VF300-000288",
+		"type": "test",
+		"occurredAt": "2026-03-20T09:12:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000288-3",
+		"serial": "VF300-000288",
+		"type": "shipment",
+		"occurredAt": "2026-03-26T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014036"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000288-4",
+		"serial": "VF300-000288",
+		"type": "installation",
+		"occurredAt": "2026-04-17T09:30:00Z",
+		"actor": "Impianti Rossi S.n.c.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000288-5",
+		"serial": "VF300-000288",
+		"type": "commissioning",
+		"occurredAt": "2026-04-18T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000289-1",
+		"serial": "VF300-000289",
+		"type": "production",
+		"occurredAt": "2026-03-20T08:21:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000289-2",
+		"serial": "VF300-000289",
+		"type": "test",
+		"occurredAt": "2026-03-20T09:21:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000289-3",
+		"serial": "VF300-000289",
+		"type": "shipment",
+		"occurredAt": "2026-03-26T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014037"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000289-4",
+		"serial": "VF300-000289",
+		"type": "installation",
+		"occurredAt": "2026-04-18T09:30:00Z",
+		"actor": "Serramenti Nord",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000290-1",
+		"serial": "VF300-000290",
+		"type": "production",
+		"occurredAt": "2026-03-20T08:30:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000290-2",
+		"serial": "VF300-000290",
+		"type": "test",
+		"occurredAt": "2026-03-20T09:30:00Z",
+		"actor": "Banco collaudo BC-03",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000290-3",
+		"serial": "VF300-000290",
+		"type": "shipment",
+		"occurredAt": "2026-03-26T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014038"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000290-4",
+		"serial": "VF300-000290",
+		"type": "installation",
+		"occurredAt": "2026-04-19T09:30:00Z",
+		"actor": "Clima Service S.r.l.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000291-1",
+		"serial": "VF300-000291",
+		"type": "production",
+		"occurredAt": "2026-03-20T08:39:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000291-2",
+		"serial": "VF300-000291",
+		"type": "test",
+		"occurredAt": "2026-03-20T09:39:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000291-3",
+		"serial": "VF300-000291",
+		"type": "shipment",
+		"occurredAt": "2026-03-26T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014039"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000291-4",
+		"serial": "VF300-000291",
+		"type": "installation",
+		"occurredAt": "2026-04-20T09:30:00Z",
+		"actor": "Clima Service S.r.l.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000291-5",
+		"serial": "VF300-000291",
+		"type": "commissioning",
+		"occurredAt": "2026-04-21T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000292-1",
+		"serial": "VF300-000292",
+		"type": "production",
+		"occurredAt": "2026-03-20T09:48:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000292-2",
+		"serial": "VF300-000292",
+		"type": "test",
+		"occurredAt": "2026-03-20T10:48:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000292-3",
+		"serial": "VF300-000292",
+		"type": "shipment",
+		"occurredAt": "2026-03-26T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014040"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000292-4",
+		"serial": "VF300-000292",
+		"type": "installation",
+		"occurredAt": "2026-04-21T09:30:00Z",
+		"actor": "Impianti Rossi S.n.c.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000292-5",
+		"serial": "VF300-000292",
+		"type": "commissioning",
+		"occurredAt": "2026-04-22T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000293-1",
+		"serial": "VF300-000293",
+		"type": "production",
+		"occurredAt": "2026-03-20T09:57:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000293-2",
+		"serial": "VF300-000293",
+		"type": "test",
+		"occurredAt": "2026-03-20T10:57:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000294-1",
+		"serial": "VF300-000294",
+		"type": "production",
+		"occurredAt": "2026-03-20T09:06:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000294-2",
+		"serial": "VF300-000294",
+		"type": "test",
+		"occurredAt": "2026-03-20T10:06:00Z",
+		"actor": "Banco collaudo BC-03",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000294-3",
+		"serial": "VF300-000294",
+		"type": "shipment",
+		"occurredAt": "2026-03-26T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014042"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000295-1",
+		"serial": "VF300-000295",
+		"type": "production",
+		"occurredAt": "2026-03-20T09:15:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000295-2",
+		"serial": "VF300-000295",
+		"type": "test",
+		"occurredAt": "2026-03-20T10:15:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300-000295-3",
+		"serial": "VF300-000295",
+		"type": "shipment",
+		"occurredAt": "2026-03-26T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014043"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300-000295-4",
+		"serial": "VF300-000295",
+		"type": "installation",
+		"occurredAt": "2026-04-24T09:30:00Z",
+		"actor": "Impianti Rossi S.n.c.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300-000295-5",
+		"serial": "VF300-000295",
+		"type": "commissioning",
+		"occurredAt": "2026-04-25T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300U-000010-1",
+		"serial": "VF300U-000010",
+		"type": "production",
+		"occurredAt": "2025-12-02T07:00:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300U-000010-2",
+		"serial": "VF300U-000010",
+		"type": "test",
+		"occurredAt": "2025-12-02T08:00:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300U-000010-3",
+		"serial": "VF300U-000010",
+		"type": "shipment",
+		"occurredAt": "2025-12-08T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014044"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300U-000010-4",
+		"serial": "VF300U-000010",
+		"type": "installation",
+		"occurredAt": "2025-12-22T09:30:00Z",
+		"actor": "Clima Service S.r.l.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300U-000010-5",
+		"serial": "VF300U-000010",
+		"type": "commissioning",
+		"occurredAt": "2025-12-23T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300U-000010-6",
+		"serial": "VF300U-000010",
+		"type": "preventive_maintenance",
+		"occurredAt": "2026-06-20T10:00:00Z",
+		"actor": "Centro Assistenza Friuli",
+		"organization": "Centro Assistenza Friuli",
+		"sourceSystem": "FSM",
+		"description": "Sostituzione filtri programmata",
+		"visibility": "ReadService"
+	},
+	{
+		"key": "g-VF300U-000011-1",
+		"serial": "VF300U-000011",
+		"type": "production",
+		"occurredAt": "2025-12-02T07:09:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300U-000011-2",
+		"serial": "VF300U-000011",
+		"type": "test",
+		"occurredAt": "2025-12-02T08:09:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300U-000012-1",
+		"serial": "VF300U-000012",
+		"type": "production",
+		"occurredAt": "2025-12-02T07:18:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300U-000012-2",
+		"serial": "VF300U-000012",
+		"type": "test",
+		"occurredAt": "2025-12-02T08:18:00Z",
+		"actor": "Banco collaudo BC-03",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300U-000012-3",
+		"serial": "VF300U-000012",
+		"type": "shipment",
+		"occurredAt": "2025-12-08T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014046"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300U-000012-4",
+		"serial": "VF300U-000012",
+		"type": "installation",
+		"occurredAt": "2025-12-24T09:30:00Z",
+		"actor": "Serramenti Nord",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300U-000012-5",
+		"serial": "VF300U-000012",
+		"type": "commissioning",
+		"occurredAt": "2025-12-25T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300U-000013-1",
+		"serial": "VF300U-000013",
+		"type": "production",
+		"occurredAt": "2025-12-02T07:27:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300U-000013-2",
+		"serial": "VF300U-000013",
+		"type": "test",
+		"occurredAt": "2025-12-02T08:27:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300U-000013-3",
+		"serial": "VF300U-000013",
+		"type": "shipment",
+		"occurredAt": "2025-12-08T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014047"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300U-000013-4",
+		"serial": "VF300U-000013",
+		"type": "installation",
+		"occurredAt": "2025-12-25T09:30:00Z",
+		"actor": "Clima Service S.r.l.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300U-000014-1",
+		"serial": "VF300U-000014",
+		"type": "production",
+		"occurredAt": "2025-12-02T07:36:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300U-000014-2",
+		"serial": "VF300U-000014",
+		"type": "test",
+		"occurredAt": "2025-12-02T08:36:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300U-000014-3",
+		"serial": "VF300U-000014",
+		"type": "shipment",
+		"occurredAt": "2025-12-08T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014048"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300U-000015-1",
+		"serial": "VF300U-000015",
+		"type": "production",
+		"occurredAt": "2025-12-02T07:45:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300U-000015-2",
+		"serial": "VF300U-000015",
+		"type": "test",
+		"occurredAt": "2025-12-02T08:45:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300U-000015-3",
+		"serial": "VF300U-000015",
+		"type": "shipment",
+		"occurredAt": "2025-12-08T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014049"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300U-000016-1",
+		"serial": "VF300U-000016",
+		"type": "production",
+		"occurredAt": "2025-12-02T08:54:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300U-000016-2",
+		"serial": "VF300U-000016",
+		"type": "test",
+		"occurredAt": "2025-12-02T09:54:00Z",
+		"actor": "Banco collaudo BC-03",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-VF300U-000016-3",
+		"serial": "VF300U-000016",
+		"type": "shipment",
+		"occurredAt": "2025-12-08T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014050"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-VF300U-000016-4",
+		"serial": "VF300U-000016",
+		"type": "installation",
+		"occurredAt": "2025-12-28T09:30:00Z",
+		"actor": "Clima Service S.r.l.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300U-000017-1",
+		"serial": "VF300U-000017",
+		"type": "production",
+		"occurredAt": "2025-12-02T08:03:00Z",
+		"actor": "Linea 2",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-VF300U-000017-2",
+		"serial": "VF300U-000017",
+		"type": "test",
+		"occurredAt": "2025-12-02T09:03:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-STA2-10001-1",
+		"serial": "STA2-10001",
+		"type": "production",
+		"occurredAt": "2026-06-09T07:00:00Z",
+		"actor": "Linea 3",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10001-2",
+		"serial": "STA2-10001",
+		"type": "test",
+		"occurredAt": "2026-06-09T08:00:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-STA2-10002-1",
+		"serial": "STA2-10002",
+		"type": "production",
+		"occurredAt": "2026-06-09T07:09:00Z",
+		"actor": "Linea 3",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10002-2",
+		"serial": "STA2-10002",
+		"type": "test",
+		"occurredAt": "2026-06-09T08:09:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-STA2-10002-3",
+		"serial": "STA2-10002",
+		"type": "shipment",
+		"occurredAt": "2026-06-15T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014053"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-STA2-10003-1",
+		"serial": "STA2-10003",
+		"type": "production",
+		"occurredAt": "2026-06-09T07:18:00Z",
+		"actor": "Linea 3",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10003-2",
+		"serial": "STA2-10003",
+		"type": "test",
+		"occurredAt": "2026-06-09T08:18:00Z",
+		"actor": "Banco collaudo BC-03",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-STA2-10003-3",
+		"serial": "STA2-10003",
+		"type": "shipment",
+		"occurredAt": "2026-06-15T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014054"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-STA2-10003-4",
+		"serial": "STA2-10003",
+		"type": "installation",
+		"occurredAt": "2026-07-01T09:30:00Z",
+		"actor": "Impianti Rossi S.n.c.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10003-5",
+		"serial": "STA2-10003",
+		"type": "commissioning",
+		"occurredAt": "2026-07-02T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10004-1",
+		"serial": "STA2-10004",
+		"type": "production",
+		"occurredAt": "2026-06-09T07:27:00Z",
+		"actor": "Linea 3",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10004-2",
+		"serial": "STA2-10004",
+		"type": "test",
+		"occurredAt": "2026-06-09T08:27:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-STA2-10005-1",
+		"serial": "STA2-10005",
+		"type": "production",
+		"occurredAt": "2026-06-09T07:36:00Z",
+		"actor": "Linea 3",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10005-2",
+		"serial": "STA2-10005",
+		"type": "test",
+		"occurredAt": "2026-06-09T08:36:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-STA2-10005-3",
+		"serial": "STA2-10005",
+		"type": "shipment",
+		"occurredAt": "2026-06-15T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014056"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-STA2-10005-4",
+		"serial": "STA2-10005",
+		"type": "installation",
+		"occurredAt": "2026-07-03T09:30:00Z",
+		"actor": "Serramenti Nord",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10005-5",
+		"serial": "STA2-10005",
+		"type": "commissioning",
+		"occurredAt": "2026-07-04T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10006-1",
+		"serial": "STA2-10006",
+		"type": "production",
+		"occurredAt": "2026-06-09T07:45:00Z",
+		"actor": "Linea 3",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10006-2",
+		"serial": "STA2-10006",
+		"type": "test",
+		"occurredAt": "2026-06-09T08:45:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-STA2-10006-3",
+		"serial": "STA2-10006",
+		"type": "shipment",
+		"occurredAt": "2026-06-15T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014057"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-STA2-10006-4",
+		"serial": "STA2-10006",
+		"type": "installation",
+		"occurredAt": "2026-07-04T09:30:00Z",
+		"actor": "Serramenti Nord",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10007-1",
+		"serial": "STA2-10007",
+		"type": "production",
+		"occurredAt": "2026-06-09T08:54:00Z",
+		"actor": "Linea 3",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10007-2",
+		"serial": "STA2-10007",
+		"type": "test",
+		"occurredAt": "2026-06-09T09:54:00Z",
+		"actor": "Banco collaudo BC-03",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-STA2-10007-3",
+		"serial": "STA2-10007",
+		"type": "shipment",
+		"occurredAt": "2026-06-15T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014058"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-STA2-10007-4",
+		"serial": "STA2-10007",
+		"type": "installation",
+		"occurredAt": "2026-07-05T09:30:00Z",
+		"actor": "Clima Service S.r.l.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10007-5",
+		"serial": "STA2-10007",
+		"type": "commissioning",
+		"occurredAt": "2026-07-06T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10008-1",
+		"serial": "STA2-10008",
+		"type": "production",
+		"occurredAt": "2026-06-09T08:03:00Z",
+		"actor": "Linea 3",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10008-2",
+		"serial": "STA2-10008",
+		"type": "test",
+		"occurredAt": "2026-06-09T09:03:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-STA2-10008-3",
+		"serial": "STA2-10008",
+		"type": "shipment",
+		"occurredAt": "2026-06-15T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014059"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-STA2-10008-4",
+		"serial": "STA2-10008",
+		"type": "installation",
+		"occurredAt": "2026-07-06T09:30:00Z",
+		"actor": "Serramenti Nord",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10008-5",
+		"serial": "STA2-10008",
+		"type": "commissioning",
+		"occurredAt": "2026-07-07T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10009-1",
+		"serial": "STA2-10009",
+		"type": "production",
+		"occurredAt": "2026-06-09T08:12:00Z",
+		"actor": "Linea 3",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10009-2",
+		"serial": "STA2-10009",
+		"type": "test",
+		"occurredAt": "2026-06-09T09:12:00Z",
+		"actor": "Banco collaudo BC-01",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-STA2-10009-3",
+		"serial": "STA2-10009",
+		"type": "shipment",
+		"occurredAt": "2026-06-15T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014060"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-STA2-10010-1",
+		"serial": "STA2-10010",
+		"type": "production",
+		"occurredAt": "2026-06-09T08:21:00Z",
+		"actor": "Linea 3",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10010-2",
+		"serial": "STA2-10010",
+		"type": "test",
+		"occurredAt": "2026-06-09T09:21:00Z",
+		"actor": "Banco collaudo BC-02",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-STA2-10010-3",
+		"serial": "STA2-10010",
+		"type": "shipment",
+		"occurredAt": "2026-06-15T07:00:00Z",
+		"actor": "Logistica",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "ERP",
+		"description": "Spedito al distributore",
+		"details": {
+			"ordine": "4500014061"
+		},
+		"visibility": "ReadOwner"
+	},
+	{
+		"key": "g-STA2-10010-4",
+		"serial": "STA2-10010",
+		"type": "installation",
+		"occurredAt": "2026-07-08T09:30:00Z",
+		"actor": "Clima Service S.r.l.",
+		"organization": "Installatore autorizzato",
+		"sourceSystem": "FSM",
+		"description": "Installazione completata",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10010-5",
+		"serial": "STA2-10010",
+		"type": "commissioning",
+		"occurredAt": "2026-07-09T11:00:00Z",
+		"actor": "ToloMEO Edge",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "TOLOMEO",
+		"description": "Dispositivo collegato a ToloMEO Cloud",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10010-6",
+		"serial": "STA2-10010",
+		"type": "preventive_maintenance",
+		"occurredAt": "2026-12-26T10:00:00Z",
+		"actor": "Centro Assistenza Friuli",
+		"organization": "Centro Assistenza Friuli",
+		"sourceSystem": "FSM",
+		"description": "Sostituzione filtri programmata",
+		"visibility": "ReadService"
+	},
+	{
+		"key": "g-STA2-10011-1",
+		"serial": "STA2-10011",
+		"type": "production",
+		"occurredAt": "2026-06-09T08:30:00Z",
+		"actor": "Linea 3",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10011-2",
+		"serial": "STA2-10011",
+		"type": "test",
+		"occurredAt": "2026-06-09T09:30:00Z",
+		"actor": "Banco collaudo BC-03",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	},
+	{
+		"key": "g-STA2-10012-1",
+		"serial": "STA2-10012",
+		"type": "production",
+		"occurredAt": "2026-06-09T08:39:00Z",
+		"actor": "Linea 3",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Assemblaggio completato",
+		"visibility": "ReadPublic"
+	},
+	{
+		"key": "g-STA2-10012-2",
+		"serial": "STA2-10012",
+		"type": "test",
+		"occurredAt": "2026-06-09T09:39:00Z",
+		"actor": "Banco collaudo BC-04",
+		"organization": "Edilvent S.r.l.",
+		"sourceSystem": "MES",
+		"description": "Collaudo di fine linea superato",
+		"details": {
+			"esito": "OK"
+		},
+		"visibility": "ReadManufacturing"
+	}
 ]

@@ -48,6 +48,7 @@ export const RIGHT_LABELS: Record<RightName, string> = {
 	ReadAudit: "Verifica integrità",
 	WriteEvents: "Registra eventi",
 	WriteDocuments: "Pubblica documenti",
+	ManageIntegrations: "Gestione integrazioni",
 };
 
 export const PRESET_LABELS: Record<PresetName, string> = {

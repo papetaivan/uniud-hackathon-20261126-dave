@@ -19,8 +19,11 @@ npm run api
 npm run web
 ```
 
-Open http://localhost:5173 — the API listens on http://localhost:3000, Vite proxies `/api` to it.
+Open http://localhost:5173 for the manufacturer console and http://localhost:5173/p/VF300-000123 for the public passport (what the QR code opens).
+The API listens on http://localhost:3000, Vite proxies `/api` to it.
 The database `api/passport.db` is created and seeded on first start. To start from clean data: stop the API, run `npm run reset`, start it again.
+
+The live ToloMEO connector reads `TOLOMEO_API_URL` and `TOLOMEO_TOKEN`: defaults are in `.env.local.defaults`, the token goes to `.env.local` (not in git).
 
 Checks:
 
@@ -36,12 +39,16 @@ npm run typecheck
 | `VF300-000124` | Full life cycle up to recycling, material recovery data |
 | `VF300-000287` | Revision 1.1: gets user manual v2.0 while 000123 gets v1.0 of the same document |
 
+The console has an overview, PMS models with variants and revisions, instances (66, two models, four lots), a global event log, documents, integrations and the notarization registry.
+The access menu in the top bar switches the rights mask (demo only).
+
 1. Open `VF300-000123` as **Pubblico**: only public events and documents arrive; the banner counts what was withheld by the server.
 2. Switch to **Manutentore**: service events and the maintenance manual appear, the event form appears (`WriteEvents`).
 3. Register an event, or a correction of an existing one: the original stays, struck through and linked.
 4. Switch to **Auditor**, press *Verifica completa*: event hash chain, document hashes, published snapshot registry.
 5. Run `npm run tamper` (edits event #4 directly in SQLite) and reload: the chain is reported broken at event #4.
-6. *Vista JSON* shows the same object the page renders; QR and `/p/:serial` resolve to the passport.
+6. *Vista JSON* shows the same object the page renders; QR and `/p/:serial` resolve to the public passport.
+7. *Integrazioni*: *Verifica connessione* calls the real ToloMEO API (`GET /iot/models`) and shows its actual answer; *Sincronizza modelli* imports the models once the token has PMS access.
 
 ## Architecture
 
@@ -50,12 +57,14 @@ React + Vite (web/)  --HTTP/JSON-->  Fastify (api/)  -->  SQLite (node:sqlite)
                                          ^
           PMS JSON export --adapter------+   (api/src/import/pms.ts)
           ERP/SAP CSV export --adapter---+   (api/src/import/erp.ts)
+          ToloMEO PMS REST API --adapter-+   (api/src/import/tolomeo.ts)
 ```
 
 - `shared/` — the API contract: response types (`passport.ts`) and the rights bitmask (`rights.ts`), used by both sides.
 - `api/src/passport.ts` — assembles the passport DTO for a given rights mask; HTML and JSON views come from this one object.
 - `api/src/events.ts` — append-only events, SHA-256 hash chain, status derived from history.
 - `api/src/notary.ts` — notarization interface; the MVP writes to an internal registry table.
+- `api/src/admin.ts` — console lists: overview, models, instances, event log, documents, sources, notary registry.
 - `api/data/` — demo exports from PMS (models, variants, revisions), ERP (serials, lots), field events and documents.
 
 Domain: Product Model → Variant → Revision → Lot → Instance. An instance stores its production revision and lot; model and variant are reached through the revision, so they cannot disagree.
@@ -70,9 +79,10 @@ Rights are a bitmask; every piece of data carries the bit required to read it, a
 | 2 | `ReadOwner` | | Proprietario | 3 |
 | 4 | `ReadService` | | Manutentore | 39 |
 | 8 | `ReadManufacturing` | | Auditor | 31 |
-| 16 | `ReadAudit` | | Produttore | 127 |
+| 16 | `ReadAudit` | | Produttore | 255 |
 | 32 | `WriteEvents` | | | |
 | 64 | `WriteDocuments` | | | |
+| 128 | `ManageIntegrations` | | | |
 
 A new right is a new bit; presets are just named masks and any combination works.
 **Demo simplification:** the client sends its mask as `?rights=`. A real deployment derives the mask from the authenticated user, organization and delegation; the filtering code stays the same.
@@ -95,11 +105,21 @@ A new right is a new bit; presets are just named masks and any combination works
 | GET | `/api/passports/:serial/integrity?rights=N` | Needs `ReadAudit`, else `403` |
 | POST | `/api/passports/:serial/events?rights=N` | Needs `WriteEvents`; body `NewEventDto` |
 | GET | `/api/documents/versions/:id/content?rights=N` | Document file, `403` without the required bit |
+| GET | `/api/overview?rights=N` | Console dashboard |
+| GET | `/api/models` | Model → variant → revision tree with lot and instance counts |
+| GET | `/api/instances?rights=N` | Instances with derived status and hash chain check |
+| GET | `/api/events?rights=N` | Event log across all instances |
+| GET | `/api/documents?rights=N` | All document versions with their applicability target |
+| GET | `/api/sources` | Authoritative sources and record counts |
+| GET | `/api/notary?rights=N` | Notarization registry, needs `ReadAudit` |
+| GET | `/api/integrations/tolomeo` | Live check of the ToloMEO PMS API |
+| POST | `/api/integrations/tolomeo/sync?rights=N` | Imports PMS models, needs `ManageIntegrations` |
 
 ## Simulated or not implemented
 
 - Authentication: none, rights are chosen in the UI (see above).
-- PMS and ERP: demo exports in `api/data/`, read through adapters at seed time; no live connection.
+- PMS and ERP data: demo exports in `api/data/`, read through adapters at seed time.
+- ToloMEO PMS: the live connector calls `https://apis.tolomeo-devel.io/iot/models`; without a token with PMS access it reports the API's 401/403. The model field mapping (`id`/`uuid`, `name`, `description`) is assumed, the API reference is not public.
 - Documents are small text placeholders stored in SQLite; no upload, antivirus or object storage.
 - Notarization: internal table only; a timestamp authority or ledger would replace `notarize()`.
 - Not done: CSV upload endpoint, data carriers other than QR, multilingual content, backups, EU registry adapter, configurable regulatory schemas.

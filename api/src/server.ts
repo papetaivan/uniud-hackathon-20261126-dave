@@ -1,7 +1,9 @@
 import Fastify from "fastify";
 import { EVENT_TYPES, type ErrorDto, type NewEventDto } from "../../shared/passport.ts";
 import { ALL_RIGHTS, hasRights, Right } from "../../shared/rights.ts";
+import { buildOverview, listDocuments, listEvents, listInstances, listModels, listNotaryRecords, listSources } from "./admin.ts";
 import { openDatabase } from "./db.ts";
+import { checkTolomeo, syncTolomeoModels } from "./import/tolomeo.ts";
 import { appendEvent, loadEvents } from "./events.ts";
 import { buildIntegrityReport, buildPassport, findInstance } from "./passport.ts";
 import { notarize } from "./notary.ts";
@@ -45,6 +47,37 @@ app.setErrorHandler((err: { validation?: unknown; message: string; statusCode?: 
 });
 
 app.get("/api/health", async () => ({ status: "ok", time: new Date().toISOString() }));
+
+type RightsRequest = { Querystring: { rights: number } };
+const rightsSchema = { schema: { querystring: rightsQuery } };
+
+app.get<RightsRequest>("/api/overview", rightsSchema, async (request) => buildOverview(db, request.query.rights));
+app.get<RightsRequest>("/api/instances", rightsSchema, async (request) => listInstances(db, request.query.rights));
+app.get("/api/models", async () => listModels(db));
+app.get<RightsRequest>("/api/events", rightsSchema, async (request) => listEvents(db, request.query.rights));
+app.get<RightsRequest>("/api/documents", rightsSchema, async (request) => listDocuments(db, request.query.rights));
+app.get("/api/sources", async () => listSources(db));
+app.get("/api/integrations/tolomeo", async () => checkTolomeo());
+
+app.post<RightsRequest>("/api/integrations/tolomeo/sync", rightsSchema, async (request, reply) =>
+{
+	if (!hasRights(request.query.rights, Right.ManageIntegrations))
+	{
+		return reply.code(403).send(error("PMS synchronization requires the ManageIntegrations right"));
+	}
+
+	return syncTolomeoModels(db);
+});
+
+app.get<RightsRequest>("/api/notary", rightsSchema, async (request, reply) =>
+{
+	if (!hasRights(request.query.rights, Right.ReadAudit))
+	{
+		return reply.code(403).send(error("Notary registry requires the ReadAudit right"));
+	}
+
+	return listNotaryRecords(db);
+});
 
 app.get<SerialRequest>("/api/passports/:serial", { schema: { params: serialParams, querystring: rightsQuery } }, async (request, reply) =>
 {
