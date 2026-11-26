@@ -1,0 +1,28 @@
+{
+	"manufacturer": { "name": "Edilvent S.r.l. (demo)", "country": "IT" },
+	"models": [
+		{
+			"uuid": "9112a5f0-6be3-4a59-b6c7-e4ba4f1a8570",
+			"name": "VMC Flow 300",
+			"family": "Ventilazione meccanica controllata",
+			"description": "Unità di ventilazione a doppio flusso con recupero di calore e controller IoT ToloMEO Edge",
+			"variants": [
+				{
+					"code": "EU-230",
+					"name": "230 V / 50 Hz, mercato UE",
+					"revisions": [
+						{ "code": "1.0", "status": "obsolete", "validFrom": "2025-03-01", "validTo": "2026-02-28" },
+						{ "code": "1.1", "status": "approved", "validFrom": "2026-03-01", "validTo": null }
+					]
+				},
+				{
+					"code": "US-110",
+					"name": "110 V / 60 Hz, mercato USA",
+					"revisions": [
+						{ "code": "1.0", "status": "approved", "validFrom": "2025-06-01", "validTo": null }
+					]
+				}
+			]
+		}
+	]
+}

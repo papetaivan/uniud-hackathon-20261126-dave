@@ -1,0 +1,13 @@
+{
+	"name": "tolomeo-passport",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"install:all": "npm install --prefix api && npm install --prefix web",
+		"api": "npm run dev --prefix api",
+		"web": "npm run dev --prefix web",
+		"reset": "npm run reset --prefix api",
+		"tamper": "npm run tamper --prefix api",
+		"typecheck": "npm run typecheck --prefix api && npm run typecheck --prefix web"
+	}
+}

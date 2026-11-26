@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+	--font-sans: "Lexend", ui-sans-serif, system-ui, sans-serif;
+	--color-navy: #1d2735;
+	--color-navy-light: #2a3646;
+	--color-teal: #2a8c9a;
+	--color-teal-dark: #1f6e79;
+	--color-page: #eef1f5;
+}
+
+body {
+	@apply bg-page text-slate-800 font-sans antialiased;
+}

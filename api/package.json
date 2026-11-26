@@ -1,0 +1,19 @@
+{
+	"name": "tolomeo-passport-api",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "node --watch src/server.ts",
+		"start": "node src/server.ts",
+		"reset": "rm -f passport.db",
+		"tamper": "node src/tamper.ts",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"fastify": "^5.12.8"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.11",
+		"typescript": "^5.9.3"
+	}
+}

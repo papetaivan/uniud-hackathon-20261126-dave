@@ -1,0 +1,45 @@
+[
+	{
+		"title": "Manuale d'uso",
+		"type": "manual",
+		"versions": [
+			{ "version": "1.0", "status": "superseded", "language": "it", "issuedAt": "2025-03-01", "appliesTo": { "revision": "EU-230/1.0" }, "visibility": "ReadPublic", "content": "Manuale d'uso VMC Flow 300, revisione 1.0. Pulizia filtri ogni 3 mesi." },
+			{ "version": "2.0", "status": "current", "language": "it", "issuedAt": "2026-03-01", "appliesTo": { "revision": "EU-230/1.1" }, "visibility": "ReadPublic", "content": "Manuale d'uso VMC Flow 300, revisione 1.1. Pulizia filtri ogni 4 mesi, nuovo menu app." }
+		]
+	},
+	{
+		"title": "Dichiarazione di conformità UE",
+		"type": "declaration_of_conformity",
+		"versions": [
+			{ "version": "1.0", "status": "current", "language": "it", "issuedAt": "2025-03-01", "appliesTo": { "model": "9112a5f0-6be3-4a59-b6c7-e4ba4f1a8570" }, "visibility": "ReadPublic", "content": "Dichiarazione di conformità (demo): direttive 2014/35/UE, 2014/30/UE." }
+		]
+	},
+	{
+		"title": "Istruzioni di disassemblaggio",
+		"type": "disassembly_instructions",
+		"versions": [
+			{ "version": "1.0", "status": "current", "language": "it", "issuedAt": "2025-03-01", "appliesTo": { "model": "9112a5f0-6be3-4a59-b6c7-e4ba4f1a8570" }, "visibility": "ReadPublic", "content": "Separare scheda elettronica (RAEE), motore, scambiatore in alluminio, carcassa in acciaio." }
+		]
+	},
+	{
+		"title": "Manuale di manutenzione",
+		"type": "maintenance_instructions",
+		"versions": [
+			{ "version": "1.0", "status": "current", "language": "it", "issuedAt": "2025-03-01", "appliesTo": { "model": "9112a5f0-6be3-4a59-b6c7-e4ba4f1a8570" }, "visibility": "ReadService", "content": "Procedura di sostituzione motore EC-140: coppia di serraggio 4 Nm, verifica portata dopo il montaggio." }
+		]
+	},
+	{
+		"title": "Rapporto di collaudo",
+		"type": "test_report",
+		"versions": [
+			{ "version": "1.0", "status": "current", "language": "it", "issuedAt": "2025-10-14", "appliesTo": { "instance": "VF300-000123" }, "visibility": "ReadManufacturing", "content": "BC-04 VF300-000123: portata 298 m3/h, assorbimento 41 W, isolamento OK." }
+		]
+	},
+	{
+		"title": "Rapporto di intervento",
+		"type": "intervention_report",
+		"versions": [
+			{ "version": "1.0", "status": "current", "language": "it", "issuedAt": "2026-09-18", "appliesTo": { "instance": "VF300-000123" }, "visibility": "ReadService", "content": "Intervento 2026-09-18: sostituito motore di mandata M-88121 con M-90377." }
+		]
+	}
+]
