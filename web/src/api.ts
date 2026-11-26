@@ -1,3 +1,4 @@
+import type { LoginDto, NewUserDto, SessionDto, UserDto, UserUpdateDto } from "../../shared/accounts.ts";
 import type { ErrorDto, IntegrityReportDto, NewEventDto, PassportDto } from "../../shared/passport.ts";
 
 export class ApiError extends Error
@@ -19,29 +20,57 @@ async function request<T>(url: string, init?: RequestInit): Promise<T>
 		const body = (await response.json().catch(() => ({ error: response.statusText }))) as ErrorDto;
 		throw new ApiError(response.status, body.error);
 	}
-	return (await response.json()) as T;
+	return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
 }
 
-export function passportUrl(serial: string, rights: number): string
+function sendJson<T>(url: string, method: string, body: unknown): Promise<T>
 {
-	return `/api/passports/${encodeURIComponent(serial)}?rights=${rights}`;
+	return request(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 }
 
-export function fetchPassport(serial: string, rights: number): Promise<PassportDto>
+/** `rights` narrows the view below the session rights, e.g. the public view */
+export function passportUrl(serial: string, rights?: number): string
 {
-	return request(passportUrl(serial, rights));
+	const url = `/api/passports/${encodeURIComponent(serial)}`;
+	return rights === undefined ? url : `${url}?rights=${rights}`;
 }
 
-export function fetchIntegrity(serial: string, rights: number): Promise<IntegrityReportDto>
+export function fetchPassport(serial: string): Promise<PassportDto>
 {
-	return request(`/api/passports/${encodeURIComponent(serial)}/integrity?rights=${rights}`);
+	return request(passportUrl(serial));
 }
 
-export function postEvent(serial: string, rights: number, event: NewEventDto): Promise<{ id: number }>
+export function fetchIntegrity(serial: string): Promise<IntegrityReportDto>
 {
-	return request(`/api/passports/${encodeURIComponent(serial)}/events?rights=${rights}`, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify(event),
-	});
+	return request(`/api/passports/${encodeURIComponent(serial)}/integrity`);
+}
+
+export function postEvent(serial: string, event: NewEventDto): Promise<{ id: number }>
+{
+	return sendJson(`/api/passports/${encodeURIComponent(serial)}/events`, "POST", event);
+}
+
+export function login(credentials: LoginDto): Promise<SessionDto>
+{
+	return sendJson("/api/session", "POST", credentials);
+}
+
+export function logout(): Promise<SessionDto>
+{
+	return request("/api/session", { method: "DELETE" });
+}
+
+export function createUser(user: NewUserDto): Promise<UserDto>
+{
+	return sendJson("/api/users", "POST", user);
+}
+
+export function updateUser(id: number, update: UserUpdateDto): Promise<UserDto>
+{
+	return sendJson(`/api/users/${id}`, "PUT", update);
+}
+
+export function deleteUser(id: number): Promise<void>
+{
+	return request(`/api/users/${id}`, { method: "DELETE" });
 }

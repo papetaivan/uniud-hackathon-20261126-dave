@@ -113,11 +113,10 @@ export type IntegrityReportDto = {
 	snapshots: { hash: string; rights: number; firstPublishedAt: string }[];
 };
 
+/** The author and organization come from the signed-in account */
 export type NewEventDto = {
 	type: EventType;
 	occurredAt: string;
-	actor: string;
-	organization: string;
 	description: string;
 	details?: Record<string, string>;
 	visibility?: RightName;

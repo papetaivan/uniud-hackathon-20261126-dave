@@ -5,3 +5,9 @@ dist/
 .DS_Store
 .idea/
 .env.local
+.venv/
+.claude/rules/
+.claude/skills/
+.agents/
+.codex/
+.cursor/

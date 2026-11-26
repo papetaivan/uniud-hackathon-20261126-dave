@@ -3,14 +3,12 @@ import { EVENT_TYPES, type EventDto, type EventType } from "../../shared/passpor
 import { postEvent } from "./api.ts";
 import { EVENT_LABELS } from "./labels.ts";
 
-type Props = { serial: string; rights: number; events: EventDto[]; onSaved: () => void };
+type Props = { serial: string; events: EventDto[]; onSaved: () => void };
 
-export function EventForm({ serial, rights, events, onSaved }: Props)
+export function EventForm({ serial, events, onSaved }: Props)
 {
 	const [type, setType] = useState<EventType>("preventive_maintenance");
 	const [description, setDescription] = useState("");
-	const [actor, setActor] = useState("Tecnico demo");
-	const [organization, setOrganization] = useState("Centro Assistenza Friuli");
 	const [correctsEventId, setCorrectsEventId] = useState("");
 	const [error, setError] = useState<string | null>(null);
 
@@ -18,11 +16,9 @@ export function EventForm({ serial, rights, events, onSaved }: Props)
 	{
 		event.preventDefault();
 		setError(null);
-		postEvent(serial, rights, {
+		postEvent(serial, {
 			type,
 			description,
-			actor,
-			organization,
 			occurredAt: new Date().toISOString(),
 			visibility: "ReadService",
 			correctsEventId: correctsEventId ? Number(correctsEventId) : undefined,
@@ -49,8 +45,6 @@ export function EventForm({ serial, rights, events, onSaved }: Props)
 					<option key={item.id} value={item.id}>Corregge #{item.id} {EVENT_LABELS[item.type]}</option>
 				))}
 			</select>
-			<input className={field} value={actor} onChange={(e) => setActor(e.target.value)} placeholder="Operatore" required />
-			<input className={field} value={organization} onChange={(e) => setOrganization(e.target.value)} placeholder="Organizzazione" required />
 			<input
 				className={`${field} sm:col-span-2`}
 				value={description}
@@ -60,7 +54,7 @@ export function EventForm({ serial, rights, events, onSaved }: Props)
 			/>
 			<div className="flex items-center gap-3 sm:col-span-2">
 				<button className="rounded-md bg-teal px-4 py-1.5 text-sm text-white hover:bg-teal-dark">Registra evento</button>
-				<span className="text-xs text-slate-500">Gli eventi non si modificano: una correzione è un nuovo evento collegato.</span>
+				<span className="text-xs text-slate-500">L'evento è firmato dal tuo account. Gli eventi non si modificano: una correzione è un nuovo evento collegato.</span>
 			</div>
 			{error && <p className="text-xs text-red-600 sm:col-span-2">{error}</p>}
 		</form>

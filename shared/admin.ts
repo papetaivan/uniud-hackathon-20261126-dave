@@ -54,7 +54,8 @@ export type SourceDto = {
 export type TolomeoStatusDto = {
 	apiUrl: string;
 	endpoint: string;
-	tokenConfigured: boolean;
+	/** How the connector authenticated: fixed token, Kratos login with username and password, or not at all */
+	auth: "token" | "login" | "none";
 	checkedAt: string;
 	httpStatus: number | null;
 	ok: boolean;

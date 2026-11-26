@@ -16,9 +16,9 @@ import { cell, Loader, PageHeader, Table, Tag, useApi } from "../ui.tsx";
 
 const select = "rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm";
 
-export function EventsPage({ rights }: { rights: number })
+export function EventsPage()
 {
-	const events = useApi<LogEventDto[]>(`/api/events?rights=${rights}`);
+	const events = useApi<LogEventDto[]>("/api/events");
 	const [type, setType] = useState<EventType | "">("");
 	const [source, setSource] = useState<SourceSystem | "">("");
 
@@ -64,9 +64,9 @@ export function EventsPage({ rights }: { rights: number })
 	);
 }
 
-export function DocumentsPage({ rights }: { rights: number })
+export function DocumentsPage()
 {
-	const documents = useApi<DocumentRowDto[]>(`/api/documents?rights=${rights}`);
+	const documents = useApi<DocumentRowDto[]>("/api/documents");
 
 	return (
 		<>
@@ -79,7 +79,7 @@ export function DocumentsPage({ rights }: { rights: number })
 								<tr key={version.id}>
 									<td className={cell}>{index === 0 && <span className="font-medium">{document.title}</span>}</td>
 									<td className={cell}>
-										<a href={`${version.url}?rights=${rights}`} target="_blank" rel="noreferrer" className="font-mono text-teal-dark hover:underline">
+										<a href={version.url} target="_blank" rel="noreferrer" className="font-mono text-teal-dark hover:underline">
 											v{version.version}
 										</a>
 									</td>
@@ -101,7 +101,7 @@ export function DocumentsPage({ rights }: { rights: number })
 
 export function NotaryPage({ rights }: { rights: number })
 {
-	const records = useApi<NotaryRecordDto[]>(`/api/notary?rights=${rights}`);
+	const records = useApi<NotaryRecordDto[]>("/api/notary");
 
 	return (
 		<>

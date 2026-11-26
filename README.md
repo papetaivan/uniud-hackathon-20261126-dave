@@ -23,7 +23,8 @@ Open http://localhost:5173 for the manufacturer console and http://localhost:517
 The API listens on http://localhost:3000, Vite proxies `/api` to it.
 The database `api/passport.db` is created and seeded on first start. To start from clean data: stop the API, run `npm run reset`, start it again.
 
-The live ToloMEO connector reads `TOLOMEO_API_URL` and `TOLOMEO_TOKEN`: defaults are in `.env.local.defaults`, the token goes to `.env.local` (not in git).
+The live ToloMEO connector logs in the same way as the official `tlm-cli`: Ory Kratos at `https://accounts.<instance>`, then `Authorization: Bearer <session token>` to `https://apis.<instance>`.
+Put `TOLOMEO_USERNAME` and `TOLOMEO_PASSWORD` (or a ready `TOLOMEO_TOKEN`) in `.env.local` (not in git) and restart the API; the instance and other defaults are in `.env.local.defaults`.
 
 Checks:
 
@@ -119,7 +120,7 @@ A new right is a new bit; presets are just named masks and any combination works
 
 - Authentication: none, rights are chosen in the UI (see above).
 - PMS and ERP data: demo exports in `api/data/`, read through adapters at seed time.
-- ToloMEO PMS: the live connector calls `https://apis.tolomeo-devel.io/iot/models`; without a token with PMS access it reports the API's 401/403. The model field mapping (`id`/`uuid`, `name`, `description`) is assumed, the API reference is not public.
+- ToloMEO PMS: the live connector reads `GET https://apis.tolomeo-devel.io/iot/models` (`{ models: [{ id, name, description, tags }] }`, as in `tlm-cli`); an account without PMS permissions gets 403, without credentials 401. Imported models get a default variant and revision.
 - Documents are small text placeholders stored in SQLite; no upload, antivirus or object storage.
 - Notarization: internal table only; a timestamp authority or ledger would replace `notarize()`.
 - Not done: CSV upload endpoint, data carriers other than QR, multilingual content, backups, EU registry adapter, configurable regulatory schemas.

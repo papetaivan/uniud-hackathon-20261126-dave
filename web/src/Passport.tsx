@@ -9,7 +9,7 @@ import { Integrity } from "./Integrity.tsx";
 import { formatDate, SOURCE_LABELS, STATUS_LABELS } from "./labels.ts";
 import { Timeline } from "./Timeline.tsx";
 
-type Props = { passport: PassportDto; rights: number; onChanged: () => void };
+type Props = { passport: PassportDto; onChanged: () => void };
 
 function Card({ title, children, className = "" }: { title: string; children: ReactNode; className?: string })
 {
@@ -32,10 +32,11 @@ function QrCode({ url }: { url: string })
 	return image ? <img src={image} alt={`QR ${url}`} className="h-28 w-28 rounded-md border border-slate-200" /> : null;
 }
 
-export function Passport({ passport, rights, onChanged }: Props)
+export function Passport({ passport, onChanged }: Props)
 {
 	const [showJson, setShowJson] = useState(false);
 	const { restricted } = passport;
+	const { rights } = passport.access;
 	const hasRestricted = restricted.events > 0 || restricted.documentVersions > 0;
 
 	const identity: [string, ReactNode][] = [
@@ -96,7 +97,7 @@ export function Passport({ passport, rights, onChanged }: Props)
 							</Card>
 							{hasRights(rights, Right.WriteEvents) && (
 								<Card title="Registra intervento">
-									<EventForm serial={passport.serialNumber} rights={rights} events={passport.events} onSaved={onChanged} />
+									<EventForm serial={passport.serialNumber} events={passport.events} onSaved={onChanged} />
 								</Card>
 							)}
 						</div>
@@ -112,10 +113,10 @@ export function Passport({ passport, rights, onChanged }: Props)
 								</dl>
 							</Card>
 							<Card title="Documenti">
-								<Documents documents={passport.documents} rights={rights} />
+								<Documents documents={passport.documents} />
 							</Card>
 							<Card title="Integrità">
-								<Integrity key={passport.integrity.snapshotHash} passport={passport} rights={rights} />
+								<Integrity key={passport.integrity.snapshotHash} passport={passport} />
 							</Card>
 						</div>
 					</div>

@@ -9,7 +9,7 @@ import { importPmsModels } from "./import/pms.ts";
 
 const IMPORTED_AT = "2026-11-26T12:00:00Z";
 
-type SeedEvent = NewEventDto & { key: string; serial: string; sourceSystem: SourceSystem; recordedAt?: string; corrects?: string };
+type SeedEvent = NewEventDto & { actor: string; organization: string; key: string; serial: string; sourceSystem: SourceSystem; recordedAt?: string; corrects?: string };
 
 type SeedDocument = {
 	title: string;

@@ -1,10 +1,39 @@
-import { useState } from "react";
 import type { InstanceRowDto, ModelTreeDto } from "../../../shared/admin.ts";
 import type { LifecycleStatus, PassportDto } from "../../../shared/passport.ts";
 import { passportUrl } from "../api.ts";
 import { formatDate, formatDateTime, STATUS_LABELS } from "../labels.ts";
 import { Passport } from "../Passport.tsx";
+import { type ReactNode, useState } from "react";
 import { Card, cell, Loader, PageHeader, StatusBadge, Table, Tag, useApi } from "../ui.tsx";
+
+const FILTER_LABELS = { model: "Modello", variant: "Variante", revision: "Revisione", lot: "Lotto", status: "Stato" };
+
+type FilterKey = keyof typeof FILTER_LABELS;
+
+/** Narrowing of the instance list, kept in the hash query: `#/esemplari?model=…&variant=…&revision=…` */
+export type InstanceFilter = Partial<Record<FilterKey, string>>;
+
+export function instancesUrl(filter: InstanceFilter): string
+{
+	const query = new URLSearchParams(Object.entries(filter).filter((entry): entry is [string, string] => Boolean(entry[1]))).toString();
+	return query ? `#/esemplari?${query}` : "#/esemplari";
+}
+
+function readFilter(): InstanceFilter
+{
+	const params = new URLSearchParams(location.hash.split("?")[1]);
+	return Object.fromEntries((Object.keys(FILTER_LABELS) as FilterKey[]).flatMap((key) => params.get(key) ? [[key, params.get(key)]] : []));
+}
+
+/** Link to the instance list narrowed by `filter`; stops the click so a clickable table row does not open the passport */
+function FilterLink({ filter, className = "", children }: { filter: InstanceFilter; className?: string; children: ReactNode })
+{
+	return (
+		<a href={instancesUrl(filter)} onClick={(event) => event.stopPropagation()} className={`hover:text-teal-dark hover:underline ${className}`}>
+			{children}
+		</a>
+	);
+}
 
 export function ModelsPage()
 {
@@ -21,25 +50,34 @@ export function ModelsPage()
 								<div className="flex flex-wrap items-start justify-between gap-3">
 									<div>
 										<div className="font-mono text-[11px] text-pink-600">{model.pmsId}</div>
-										<h2 className="text-lg font-semibold">{model.name}</h2>
+										<h2 className="text-lg font-semibold"><FilterLink filter={{ model: model.name }}>{model.name}</FilterLink></h2>
 										<p className="text-sm text-slate-500">{model.family} · {model.manufacturer}</p>
 										<p className="mt-1 max-w-2xl text-sm text-slate-600">{model.description}</p>
 									</div>
-									<a href="#/esemplari" className="rounded-full bg-teal/10 px-3 py-1 text-xs font-medium text-teal-dark">{model.instances} esemplari</a>
+									<a href={instancesUrl({ model: model.name })} className="rounded-full bg-teal/10 px-3 py-1 text-xs font-medium text-teal-dark hover:bg-teal/20">
+										{model.instances} esemplari →
+									</a>
 								</div>
 								<div className="mt-4 grid gap-3 md:grid-cols-2">
 									{model.variants.map((variant) => (
 										<div key={variant.code} className="rounded-lg border border-slate-200 p-3">
-											<div className="text-sm font-medium">{variant.code} <span className="font-normal text-slate-500">— {variant.name}</span></div>
-											<ul className="mt-2 space-y-1.5">
+											<FilterLink filter={{ model: model.name, variant: variant.code }} className="text-sm font-medium">
+												{variant.code} <span className="font-normal text-slate-500">— {variant.name}</span>
+											</FilterLink>
+											<ul className="mt-2 space-y-0.5">
 												{variant.revisions.map((revision) => (
-													<li key={revision.code} className="flex flex-wrap items-center gap-2 text-xs">
-														<span className="font-mono font-medium">rev. {revision.code}</span>
-														<Tag tone={revision.status === "approved" ? "green" : "slate"}>{revision.status}</Tag>
-														<span className="text-slate-500">
-															{formatDate(revision.validFrom)} → {revision.validTo ? formatDate(revision.validTo) : "in vigore"}
-														</span>
-														<span className="ml-auto text-slate-500">{revision.lots} lotti · {revision.instances} esemplari</span>
+													<li key={revision.code}>
+														<a
+															href={instancesUrl({ model: model.name, variant: variant.code, revision: revision.code })}
+															className="-mx-1.5 flex flex-wrap items-center gap-2 rounded px-1.5 py-1 text-xs hover:bg-teal/5"
+														>
+															<span className="font-mono font-medium">rev. {revision.code}</span>
+															<Tag tone={revision.status === "approved" ? "green" : "slate"}>{revision.status}</Tag>
+															<span className="text-slate-500">
+																{formatDate(revision.validFrom)} → {revision.validTo ? formatDate(revision.validTo) : "in vigore"}
+															</span>
+															<span className="ml-auto text-teal-dark">{revision.lots} lotti · {revision.instances} esemplari →</span>
+														</a>
 													</li>
 												))}
 											</ul>
@@ -55,9 +93,9 @@ export function ModelsPage()
 	);
 }
 
-export function InstancesPage({ rights }: { rights: number })
+export function InstancesPage()
 {
-	const instances = useApi<InstanceRowDto[]>(`/api/instances?rights=${rights}`);
+	const instances = useApi<InstanceRowDto[]>("/api/instances");
 	const [query, setQuery] = useState("");
 	const [status, setStatus] = useState<LifecycleStatus | "">("");
 
@@ -116,9 +154,9 @@ export function InstancesPage({ rights }: { rights: number })
 	);
 }
 
-export function InstancePage({ serial, rights }: { serial: string; rights: number })
+export function InstancePage({ serial }: { serial: string })
 {
-	const passport = useApi<PassportDto>(passportUrl(serial, rights));
+	const passport = useApi<PassportDto>(passportUrl(serial));
 
 	return (
 		<>
@@ -128,7 +166,7 @@ export function InstancePage({ serial, rights }: { serial: string; rights: numbe
 				<span className="font-mono">{serial}</span>
 			</div>
 			<Loader state={passport}>
-				{(data) => <Passport passport={data} rights={rights} onChanged={passport.reload} />}
+				{(data) => <Passport passport={data} onChanged={passport.reload} />}
 			</Loader>
 		</>
 	);

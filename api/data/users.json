@@ -1,0 +1,6 @@
+[
+	{ "username": "produttore", "password": "produttore", "name": "Giulia Bassi", "organization": "Edilvent S.r.l.", "preset": "manufacturer" },
+	{ "username": "manutentore", "password": "manutentore", "name": "Marco Zanin", "organization": "Centro Assistenza Friuli", "preset": "maintainer" },
+	{ "username": "auditor", "password": "auditor", "name": "Elena Rossi", "organization": "Ente di certificazione", "preset": "auditor" },
+	{ "username": "proprietario", "password": "proprietario", "name": "Luca Fabbro", "organization": "Officine Fabbro S.r.l.", "preset": "owner" }
+]

@@ -1,5 +1,5 @@
 import type { DocumentScope, EventType, LifecycleStatus, SourceSystem } from "../../shared/passport.ts";
-import type { PresetName, RightName } from "../../shared/rights.ts";
+import { PRESETS, type PresetName, type RightName } from "../../shared/rights.ts";
 
 export const EVENT_LABELS: Record<EventType, string> = {
 	production: "Produzione",
@@ -49,6 +49,7 @@ export const RIGHT_LABELS: Record<RightName, string> = {
 	WriteEvents: "Registra eventi",
 	WriteDocuments: "Pubblica documenti",
 	ManageIntegrations: "Gestione integrazioni",
+	ManageUsers: "Gestione utenti",
 };
 
 export const PRESET_LABELS: Record<PresetName, string> = {
@@ -58,6 +59,13 @@ export const PRESET_LABELS: Record<PresetName, string> = {
 	auditor: "Auditor",
 	manufacturer: "Produttore",
 };
+
+/** Name of the preset with exactly this mask, otherwise «Personalizzato» */
+export function roleLabel(rights: number): string
+{
+	const preset = (Object.keys(PRESETS) as PresetName[]).find((name) => PRESETS[name] === rights);
+	return preset ? PRESET_LABELS[preset] : "Personalizzato";
+}
 
 export const SOURCE_LABELS: Record<SourceSystem, string> = {
 	PMS: "PMS",

@@ -4,6 +4,12 @@ import { hasRights, Right } from "../../../shared/rights.ts";
 import { formatDateTime, RIGHT_LABELS, SOURCE_LABELS } from "../labels.ts";
 import { Button, Card, cell, Loader, PageHeader, Table, Tag, useApi } from "../ui.tsx";
 
+const AUTH_LABELS: Record<TolomeoStatusDto["auth"], string> = {
+	login: "Ory Kratos, accesso con utente e password",
+	token: "Token di sessione da .env.local",
+	none: "Credenziali assenti: TOLOMEO_USERNAME e TOLOMEO_PASSWORD in .env.local",
+};
+
 const FILE_ADAPTERS = [
 	{ name: "PMS export (JSON)", file: "api/data/pms-models.json", maps: "Modelli, varianti, revisioni" },
 	{ name: "SAP ERP export (CSV)", file: "api/data/erp-serials.csv", maps: "Seriali, lotti, date di produzione, ordini" },
@@ -20,7 +26,7 @@ export function IntegrationsPage({ rights }: { rights: number })
 	const sync = async () =>
 	{
 		setSyncResult("Sincronizzazione in corso…");
-		const response = await fetch(`/api/integrations/tolomeo/sync?rights=${rights}`, { method: "POST" });
+		const response = await fetch("/api/integrations/tolomeo/sync", { method: "POST" });
 		const body = await response.json();
 		setSyncResult(response.ok ? `${body.status.message}: ${body.imported} modelli importati` : body.error);
 		tolomeo.reload();
@@ -43,8 +49,8 @@ export function IntegrationsPage({ rights }: { rights: number })
 								<dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-xs">
 									<dt className="text-slate-500">Endpoint</dt>
 									<dd className="break-all font-mono">GET {status.apiUrl}{status.endpoint}</dd>
-									<dt className="text-slate-500">Token</dt>
-									<dd>{status.tokenConfigured ? "configurato (.env.local)" : "assente: TOLOMEO_TOKEN in .env.local"}</dd>
+									<dt className="text-slate-500">Autenticazione</dt>
+									<dd>{AUTH_LABELS[status.auth]}</dd>
 									<dt className="text-slate-500">Risposta</dt>
 									<dd>{status.message}</dd>
 									<dt className="text-slate-500">Modelli remoti</dt>

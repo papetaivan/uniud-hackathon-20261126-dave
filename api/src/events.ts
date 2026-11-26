@@ -53,7 +53,7 @@ function eventHash(prevHash: string, row: Omit<EventRow, "id" | "prev_hash" | "h
 export function appendEvent(
 	db: DatabaseSync,
 	instanceId: number,
-	input: NewEventDto & { sourceSystem: SourceSystem },
+	input: NewEventDto & { actor: string; organization: string; sourceSystem: SourceSystem },
 	recordedAt: string,
 ): number
 {
@@ -109,9 +109,8 @@ export function findBrokenEvent(events: EventRow[]): number | null
 	for (const { id, prev_hash, hash, ...row } of events)
 	{
 		if (prev_hash !== prevHash || hash !== eventHash(prevHash, row))
-		{
 			return id;
-		}
+
 		prevHash = hash;
 	}
 	return null;

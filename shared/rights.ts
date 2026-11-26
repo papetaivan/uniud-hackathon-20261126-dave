@@ -11,6 +11,7 @@ export const Right = {
 	WriteEvents: 32,
 	WriteDocuments: 64,
 	ManageIntegrations: 128,
+	ManageUsers: 256,
 } as const;
 
 export type RightName = keyof typeof Right;

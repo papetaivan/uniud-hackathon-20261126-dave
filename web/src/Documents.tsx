@@ -1,9 +1,7 @@
 import type { DocumentDto, DocumentVersionDto } from "../../shared/passport.ts";
 import { DOCUMENT_STATUS_LABELS, formatDate, RIGHT_LABELS, SCOPE_LABELS, shortHash } from "./labels.ts";
 
-type Props = { documents: DocumentDto[]; rights: number };
-
-export function Documents({ documents, rights }: Props)
+export function Documents({ documents }: { documents: DocumentDto[] })
 {
 	if (documents.length === 0)
 	{
@@ -17,7 +15,7 @@ export function Documents({ documents, rights }: Props)
 					<div className="font-medium">{document.title}</div>
 					<ul className="mt-1.5 space-y-1.5">
 						{document.versions.map((version) => (
-							<VersionRow key={version.id} version={version} rights={rights} />
+							<VersionRow key={version.id} version={version} />
 						))}
 					</ul>
 				</li>
@@ -26,12 +24,12 @@ export function Documents({ documents, rights }: Props)
 	);
 }
 
-function VersionRow({ version, rights }: { version: DocumentVersionDto; rights: number })
+function VersionRow({ version }: { version: DocumentVersionDto })
 {
 	return (
 		<li className={`rounded-md border px-3 py-2 text-sm ${version.applicable ? "border-teal/40 bg-teal/5" : "border-slate-200 bg-white"}`}>
 			<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-				<a href={`${version.url}?rights=${rights}`} target="_blank" rel="noreferrer" className="font-medium text-teal-dark hover:underline">
+				<a href={version.url} target="_blank" rel="noreferrer" className="font-medium text-teal-dark hover:underline">
 					v{version.version}
 				</a>
 				<span className="text-xs text-slate-500">{formatDate(version.issuedAt)}</span>

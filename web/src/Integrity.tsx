@@ -4,9 +4,7 @@ import { hasRights, Right } from "../../shared/rights.ts";
 import { fetchIntegrity } from "./api.ts";
 import { formatDateTime, shortHash } from "./labels.ts";
 
-type Props = { passport: PassportDto; rights: number };
-
-export function Integrity({ passport, rights }: Props)
+export function Integrity({ passport }: { passport: PassportDto })
 {
 	const [report, setReport] = useState<IntegrityReportDto | null>(null);
 	const [error, setError] = useState<string | null>(null);
@@ -15,7 +13,7 @@ export function Integrity({ passport, rights }: Props)
 	const verify = () =>
 	{
 		setError(null);
-		fetchIntegrity(passport.serialNumber, rights).then(setReport, (reason: Error) => setError(reason.message));
+		fetchIntegrity(passport.serialNumber).then(setReport, (reason: Error) => setError(reason.message));
 	};
 
 	return (
@@ -30,7 +28,7 @@ export function Integrity({ passport, rights }: Props)
 			</div>
 			<div className="text-xs text-slate-500">Ultimo aggiornamento: {formatDateTime(integrity.lastUpdatedAt)}</div>
 
-			{hasRights(rights, Right.ReadAudit) && (
+			{hasRights(passport.access.rights, Right.ReadAudit) && (
 				<button onClick={verify} className="rounded-md bg-teal px-3 py-1.5 text-xs text-white hover:bg-teal-dark">
 					Verifica completa (auditor)
 				</button>

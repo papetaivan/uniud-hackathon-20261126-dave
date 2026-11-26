@@ -116,11 +116,31 @@ CREATE TABLE notary_records (
 );
 `;
 
+/** Applied on every start: databases created before accounts existed get the tables too */
+const ACCOUNTS_SCHEMA = `
+CREATE TABLE IF NOT EXISTS users (
+	id INTEGER PRIMARY KEY,
+	username TEXT NOT NULL UNIQUE,
+	name TEXT NOT NULL,
+	organization TEXT NOT NULL,
+	rights INTEGER NOT NULL,
+	password_hash TEXT NOT NULL,
+	created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+	token_hash TEXT PRIMARY KEY,
+	user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	expires_at TEXT NOT NULL
+);
+`;
+
 export function openDatabase(path: string, seed: (db: DatabaseSync) => void): DatabaseSync
 {
 	const isNew = !existsSync(path);
 	const db = new DatabaseSync(path);
 	db.exec("PRAGMA foreign_keys = ON");
+	db.exec(ACCOUNTS_SCHEMA);
 	if (!isNew)
 	{
 		return db;

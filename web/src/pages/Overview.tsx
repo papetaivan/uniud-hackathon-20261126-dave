@@ -2,9 +2,9 @@ import type { OverviewDto, SourceDto } from "../../../shared/admin.ts";
 import { EVENT_LABELS, formatDateTime, SOURCE_LABELS, STATUS_LABELS } from "../labels.ts";
 import { Card, Loader, PageHeader, Tag, useApi } from "../ui.tsx";
 
-export function Overview({ rights }: { rights: number })
+export function Overview()
 {
-	const overview = useApi<OverviewDto>(`/api/overview?rights=${rights}`);
+	const overview = useApi<OverviewDto>("/api/overview");
 	const sources = useApi<SourceDto[]>("/api/sources");
 
 	return (

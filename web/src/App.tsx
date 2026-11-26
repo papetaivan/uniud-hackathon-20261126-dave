@@ -59,7 +59,7 @@ function useHashRoute(): string[]
 		addEventListener("hashchange", update);
 		return () => removeEventListener("hashchange", update);
 	}, []);
-	return hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+	return hash.replace(/^#\/?/, "").split("?")[0].split("/").filter(Boolean).map(decodeURIComponent);
 }
 
 function Page({ route, rights }: { route: string[]; rights: number })
