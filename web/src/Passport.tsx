@@ -11,7 +11,7 @@ import { Timeline } from "./Timeline.tsx";
 
 type Props = { passport: PassportDto; onChanged: () => void };
 
-function Card({ title, children, className = "" }: { title: string; children: ReactNode; className?: string })
+export function Card({ title, children, className = "" }: { title: string; children: ReactNode; className?: string })
 {
 	return (
 		<section className={`rounded-xl bg-white p-5 shadow-sm ${className}`}>
@@ -21,7 +21,7 @@ function Card({ title, children, className = "" }: { title: string; children: Re
 	);
 }
 
-function QrCode({ url }: { url: string })
+export function QrCode({ url }: { url: string })
 {
 	const [image, setImage] = useState("");
 	useEffect(() =>
@@ -40,10 +40,12 @@ export function Passport({ passport, onChanged }: Props)
 	const hasRestricted = restricted.events > 0 || restricted.documentVersions > 0;
 
 	const identity: [string, ReactNode][] = [
-		["Modello", `${passport.model.name} · ${passport.model.family}`],
+		["Modello", <a key="model" href={`/p/model/${encodeURIComponent(passport.model.pmsId)}`} className="text-teal-dark hover:underline">{passport.model.name} · {passport.model.family}</a>],
 		["Variante", `${passport.variant.code} — ${passport.variant.name}`],
 		["Revisione di produzione", `${passport.revision.code} (${passport.revision.status}, valida dal ${formatDate(passport.revision.validFrom)})`],
-		["Lotto", passport.lot ? `${passport.lot.code} · ${passport.lot.plant}` : "—"],
+		["Lotto", passport.lot
+			? <a key="lot" href={`/p/lot/${encodeURIComponent(passport.lot.code)}`} className="text-teal-dark hover:underline">{passport.lot.code} · {passport.lot.plant}</a>
+			: "—"],
 		["Data di produzione", formatDate(passport.producedAt)],
 		["Fabbricante", `${passport.manufacturer.name} · ${passport.manufacturer.country}`],
 		["ID modello PMS", <code key="pms" className="text-xs">{passport.model.pmsId}</code>],

@@ -11,7 +11,7 @@ import type {
 import type { DocumentScope, DocumentVersionDto, LifecycleStatus, SourceSystem } from "../../shared/passport.ts";
 import { hasRights } from "../../shared/rights.ts";
 import { deriveStatus, type EventRow, findBrokenEvent, loadEvents } from "./events.ts";
-import { correctedByMap, toEventDto, visibilityName } from "./passport.ts";
+import { correctedByMap, toEventDto, toPublication, visibilityName } from "./passport.ts";
 
 const AUTHORITATIVE_FOR: Record<SourceSystem, string> = {
 	PMS: "Modelli, varianti, revisioni",
@@ -123,7 +123,8 @@ export function listDocuments(db: DatabaseSync, rights: number): DocumentRowDto[
 {
 	const rows = db.prepare(`
 		SELECT dv.id, dv.document_id, d.title, d.type, dv.version, dv.status, dv.language, dv.issued_at, dv.scope,
-			dv.visibility, dv.mime_type, length(dv.content) AS size, dv.hash,
+			dv.visibility, dv.mime_type, length(dv.content) AS size, dv.hash, p.username AS publisher_username,
+			p.organization AS publisher_organization, p.reason AS publication_reason,
 			CASE dv.scope
 				WHEN 'model' THEN (SELECT name FROM models WHERE id = dv.target_id)
 				WHEN 'revision' THEN (SELECT v.code || ' rev. ' || r.code FROM revisions r JOIN variants v ON v.id = r.variant_id WHERE r.id = dv.target_id)
@@ -132,6 +133,7 @@ export function listDocuments(db: DatabaseSync, rights: number): DocumentRowDto[
 			END AS target
 		FROM document_versions dv
 		JOIN documents d ON d.id = dv.document_id
+		LEFT JOIN document_publications p ON p.version_id = dv.id
 		ORDER BY d.title, dv.issued_at DESC
 	`).all() as {
 		id: number;
@@ -147,6 +149,9 @@ export function listDocuments(db: DatabaseSync, rights: number): DocumentRowDto[
 		mime_type: string;
 		size: number;
 		hash: string;
+		publisher_username: string | null;
+		publisher_organization: string | null;
+		publication_reason: string | null;
 		target: string;
 	}[];
 
@@ -167,6 +172,7 @@ export function listDocuments(db: DatabaseSync, rights: number): DocumentRowDto[
 			mimeType: row.mime_type,
 			sizeBytes: row.size,
 			hash: row.hash,
+			publication: toPublication(row),
 			url: `/api/documents/versions/${row.id}/content`,
 			target: row.target,
 		})),

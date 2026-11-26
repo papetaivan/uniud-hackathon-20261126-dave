@@ -13,6 +13,7 @@ import {
 	SOURCE_LABELS,
 } from "../labels.ts";
 import { cell, Loader, PageHeader, Table, Tag, useApi } from "../ui.tsx";
+import { DocumentUpload } from "./DocumentUpload.tsx";
 
 const select = "rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm";
 
@@ -64,7 +65,7 @@ export function EventsPage()
 	);
 }
 
-export function DocumentsPage()
+export function DocumentsPage({ rights }: { rights: number })
 {
 	const documents = useApi<DocumentRowDto[]>("/api/documents");
 
@@ -73,26 +74,34 @@ export function DocumentsPage()
 			<PageHeader title="Documenti" subtitle="Documenti versionati e loro applicabilità a modello, revisione, lotto o esemplare" />
 			<Loader state={documents}>
 				{(list) => (
-					<Table head={["Documento", "Versione", "Stato", "Si applica a", "Lingua", "Emesso", "Visibilità", "SHA-256"]}>
-						{list.flatMap((document) =>
-							document.versions.map((version, index) => (
-								<tr key={version.id}>
-									<td className={cell}>{index === 0 && <span className="font-medium">{document.title}</span>}</td>
-									<td className={cell}>
-										<a href={version.url} target="_blank" rel="noreferrer" className="font-mono text-teal-dark hover:underline">
-											v{version.version}
-										</a>
+					<>
+						{hasRights(rights, Right.WriteDocuments) && <DocumentUpload documents={list} onPublished={documents.reload} />}
+						<Table head={["Documento", "Versione", "Stato", "Si applica a", "Lingua", "Emesso", "Visibilità", "SHA-256"]}>
+							{list.flatMap((document) =>
+								document.versions.map((version, index) => (
+									<tr key={version.id}>
+										<td className={cell}>{index === 0 && <span className="font-medium">{document.title}</span>}</td>
+										<td className={cell}>
+											<a href={version.url} target="_blank" rel="noreferrer" className="font-mono text-teal-dark hover:underline">
+												v{version.version}
+											</a>
+										</td>
+										<td className={cell}><Tag tone={version.status === "current" ? "green" : "slate"}>{DOCUMENT_STATUS_LABELS[version.status]}</Tag></td>
+										<td className={`${cell} text-xs`}>{SCOPE_LABELS[version.scope]} <span className="font-mono">{version.target}</span></td>
+										<td className={`${cell} uppercase text-xs`}>{version.language}</td>
+										<td className={`${cell} text-xs`}>
+										{formatDate(version.issuedAt)}
+										{version.publication && (
+											<div className="text-slate-500" title={version.publication.reason}>{version.publication.username}: {version.publication.reason}</div>
+										)}
 									</td>
-									<td className={cell}><Tag tone={version.status === "current" ? "green" : "slate"}>{DOCUMENT_STATUS_LABELS[version.status]}</Tag></td>
-									<td className={`${cell} text-xs`}>{SCOPE_LABELS[version.scope]} <span className="font-mono">{version.target}</span></td>
-									<td className={`${cell} uppercase text-xs`}>{version.language}</td>
-									<td className={`${cell} text-xs`}>{formatDate(version.issuedAt)}</td>
-									<td className={cell}><Tag tone={version.visibility === "ReadPublic" ? "green" : "indigo"}>{RIGHT_LABELS[version.visibility]}</Tag></td>
-									<td className={`${cell} font-mono text-[10px] text-slate-400`} title={version.hash}>{shortHash(version.hash)}</td>
-								</tr>
-							))
-						)}
-					</Table>
+										<td className={cell}><Tag tone={version.visibility === "ReadPublic" ? "green" : "indigo"}>{RIGHT_LABELS[version.visibility]}</Tag></td>
+										<td className={`${cell} font-mono text-[10px] text-slate-400`} title={version.hash}>{shortHash(version.hash)}</td>
+									</tr>
+								))
+							)}
+						</Table>
+					</>
 				)}
 			</Loader>
 		</>

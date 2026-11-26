@@ -75,6 +75,8 @@ export type DocumentVersionDto = {
 	sizeBytes: number;
 	hash: string;
 	url: string;
+	/** Who published the version through the platform and why; null for versions imported with the demo data */
+	publication: { username: string; organization: string; reason: string } | null;
 };
 
 export type DocumentDto = {
@@ -84,7 +86,11 @@ export type DocumentDto = {
 	versions: DocumentVersionDto[];
 };
 
+/** Granularity of the identifier a passport is resolved from */
+export type Granularity = "model" | "lot" | "instance";
+
 export type PassportDto = {
+	granularity: "instance";
 	serialNumber: string;
 	passportUrl: string;
 	status: LifecycleStatus;
@@ -105,6 +111,25 @@ export type PassportDto = {
 		hashAlgorithm: "sha256";
 		lastUpdatedAt: string;
 	};
+};
+
+/** Passport of a model or a lot: what holds for every unit it covers */
+export type GroupPassportDto = {
+	granularity: "model" | "lot";
+	/** PMS id of the model or code of the lot */
+	identifier: string;
+	passportUrl: string;
+	manufacturer: { name: string; country: string };
+	model: { pmsId: string; name: string; family: string; description: string };
+	/** Every variant and revision of the model; for a lot only its production revision */
+	variants: { code: string; name: string; revisions: { code: string; status: string; validFrom: string; validTo: string | null }[] }[];
+	lot: { code: string; producedAt: string; plant: string } | null;
+	/** Serial numbers need ReadManufacturing, the count is public */
+	instances: { count: number; serials: string[] | null };
+	documents: DocumentDto[];
+	restricted: { documentVersions: number };
+	access: { rights: number; rightNames: RightName[] };
+	integrity: { snapshotHash: string; hashAlgorithm: "sha256" };
 };
 
 export type IntegrityReportDto = {
@@ -134,6 +159,22 @@ export type PassportExportDto = {
 	evidence: { integrity: IntegrityReportDto; audit: AuditRecordDto[] } | null;
 	/** SHA-256 over the canonical JSON of every other field */
 	exportHash: string;
+};
+
+/** A new version of an existing document (documentId) or the first version of a new one (title and type) */
+export type NewDocumentVersionDto = {
+	documentId?: number;
+	title?: string;
+	type?: string;
+	version: string;
+	language: string;
+	scope: DocumentScope;
+	/** PMS id of the model, VARIANT/REVISION, lot code or serial number, depending on scope */
+	target: string;
+	visibility: RightName;
+	reason: string;
+	mimeType: string;
+	contentBase64: string;
 };
 
 export type ErrorDto = { error: string };

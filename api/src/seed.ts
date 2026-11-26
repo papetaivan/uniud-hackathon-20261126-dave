@@ -2,6 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import type { DocumentScope, NewEventDto, SourceSystem } from "../../shared/passport.ts";
 import { Right, type RightName } from "../../shared/rights.ts";
+import { TARGET_QUERIES } from "./documents.ts";
 import { appendEvent } from "./events.ts";
 import { sha256 } from "./hash.ts";
 import { importErpSerials } from "./import/erp.ts";
@@ -23,13 +24,6 @@ type SeedDocument = {
 		visibility: RightName;
 		content: string;
 	}[];
-};
-
-const TARGET_QUERIES: Record<DocumentScope, string> = {
-	model: "SELECT id FROM models WHERE pms_id = ?",
-	revision: `SELECT r.id FROM revisions r JOIN variants v ON v.id = r.variant_id WHERE v.code || '/' || r.code = ?`,
-	lot: "SELECT id FROM lots WHERE code = ?",
-	instance: "SELECT id FROM instances WHERE serial = ?",
 };
 
 function readJson<T>(file: string): T
@@ -88,9 +82,7 @@ export function seed(db: DatabaseSync): void
 	importPmsModels(db, readJson("pms-models.json"));
 	const erp = importErpSerials(db, readFileSync(new URL("../data/erp-serials.csv", import.meta.url), "utf8"), IMPORTED_AT);
 	if (erp.rejected.length > 0)
-	{
 		throw new Error(`Demo ERP export has rejected rows: ${JSON.stringify(erp.rejected)}`);
-	}
 
 	seedEvents(db);
 	seedDocuments(db);

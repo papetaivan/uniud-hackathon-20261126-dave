@@ -4,6 +4,7 @@ import type {
 	DocumentScope,
 	DocumentVersionDto,
 	EventDto,
+	GroupPassportDto,
 	IntegrityReportDto,
 	PassportDto,
 	PassportExportDto,
@@ -57,8 +58,19 @@ type VersionRow = {
 	mime_type: string;
 	size: number;
 	hash: string;
+	publisher_username: string | null;
+	publisher_organization: string | null;
+	publication_reason: string | null;
 	applicable: boolean;
 };
+
+/** What a passport shows documents for; levels below the passport's own granularity are null */
+type VersionTarget = { model: number; revision: number | null; lot: number | null; instance: number | null };
+
+function instanceTarget(instance: InstanceRow): VersionTarget
+{
+	return { model: instance.model_id, revision: instance.revision_id, lot: instance.lot_id, instance: instance.id };
+}
 
 export function findInstance(db: DatabaseSync, serial: string): InstanceRow | undefined
 {
@@ -80,10 +92,10 @@ export function findInstance(db: DatabaseSync, serial: string): InstanceRow | un
 }
 
 /**
- * Documents with at least one version applicable to the instance (own or inherited from model, revision, lot).
+ * Documents with at least one version applicable to the target (own or inherited from model, revision, lot).
  * Other product-level versions of those documents come along as history, flagged as not applicable.
  */
-function loadVersions(db: DatabaseSync, instance: InstanceRow): VersionRow[]
+function loadVersions(db: DatabaseSync, target: VersionTarget): VersionRow[]
 {
 	const applies = `(
 		(dv.scope = 'model' AND dv.target_id = $model)
@@ -93,13 +105,15 @@ function loadVersions(db: DatabaseSync, instance: InstanceRow): VersionRow[]
 	)`;
 	const rows = db.prepare(`
 		SELECT dv.id, dv.document_id, d.title, d.type, dv.version, dv.status, dv.language, dv.issued_at, dv.scope,
-			dv.visibility, dv.mime_type, length(dv.content) AS size, dv.hash, ${applies} AS applicable
+			dv.visibility, dv.mime_type, length(dv.content) AS size, dv.hash, p.username AS publisher_username,
+			p.organization AS publisher_organization, p.reason AS publication_reason, ${applies} AS applicable
 		FROM document_versions dv
 		JOIN documents d ON d.id = dv.document_id
+		LEFT JOIN document_publications p ON p.version_id = dv.id
 		WHERE d.id IN (SELECT dv.document_id FROM document_versions dv WHERE ${applies})
 			AND (${applies} OR dv.scope IN ('model', 'revision'))
 		ORDER BY d.id, dv.issued_at DESC
-	`).all({ model: instance.model_id, revision: instance.revision_id, lot: instance.lot_id, instance: instance.id }) as
+	`).all(target) as
 		(Omit<VersionRow, "applicable"> & { applicable: number })[];
 	return rows.map((row) => ({ ...row, applicable: row.applicable === 1 }));
 }
@@ -153,20 +167,29 @@ function toDocumentDtos(versions: VersionRow[]): DocumentDto[]
 			sizeBytes: row.size,
 			hash: row.hash,
 			url: `/api/documents/versions/${row.id}/content`,
+			publication: toPublication(row),
 		})),
 	}));
+}
+
+export function toPublication(row: Pick<VersionRow, "publisher_username" | "publisher_organization" | "publication_reason">): DocumentVersionDto["publication"]
+{
+	return row.publisher_username === null
+		? null
+		: { username: row.publisher_username, organization: row.publisher_organization!, reason: row.publication_reason! };
 }
 
 /** Passport view for the given rights: HTML (React) and JSON clients get the same object */
 export function buildPassport(db: DatabaseSync, instance: InstanceRow, rights: number): PassportDto
 {
 	const events = loadEvents(db, instance.id);
-	const versions = loadVersions(db, instance);
+	const versions = loadVersions(db, instanceTarget(instance));
 	const visibleEvents = events.filter((event) => hasRights(rights, event.visibility));
 	const visibleVersions = versions.filter((version) => hasRights(rights, version.visibility));
 	const correctedBy = correctedByMap(events);
 
 	const body = {
+		granularity: "instance" as const,
 		serialNumber: instance.serial,
 		passportUrl: `${PUBLIC_URL}/p/${encodeURIComponent(instance.serial)}`,
 		status: deriveStatus(events),
@@ -225,7 +248,7 @@ export function buildIntegrityReport(db: DatabaseSync, instance: InstanceRow): I
 {
 	const events = loadEvents(db, instance.id);
 	const brokenEventId = findBrokenEvent(events);
-	const versions = loadVersions(db, instance).map((version) =>
+	const versions = loadVersions(db, instanceTarget(instance)).map((version) =>
 	{
 		const { content } = db.prepare("SELECT content FROM document_versions WHERE id = ?").get(version.id) as { content: Uint8Array };
 		return { versionId: version.id, title: version.title, version: version.version, valid: sha256(content) === version.hash };
@@ -242,4 +265,92 @@ export function buildIntegrityReport(db: DatabaseSync, instance: InstanceRow): I
 		documents: versions,
 		snapshots,
 	};
+}
+
+type GroupRow = {
+	model_id: number;
+	pms_id: string;
+	name: string;
+	family: string;
+	description: string;
+	manufacturer_name: string;
+	manufacturer_country: string;
+	revision_id: number | null;
+	lot_id: number | null;
+	lot_code: string | null;
+	lot_produced_at: string | null;
+	plant: string | null;
+};
+
+const GROUP_COLUMNS = `m.id AS model_id, m.pms_id, m.name, m.family, m.description, mf.name AS manufacturer_name,
+	mf.country AS manufacturer_country`;
+
+function buildGroupPassport(db: DatabaseSync, granularity: "model" | "lot", group: GroupRow, rights: number): GroupPassportDto
+{
+	const revisions = db.prepare(`
+		SELECT v.code AS variant_code, v.name AS variant_name, r.code, r.status, r.valid_from, r.valid_to
+		FROM revisions r JOIN variants v ON v.id = r.variant_id
+		WHERE v.model_id = $model AND ($revision IS NULL OR r.id = $revision)
+		ORDER BY v.code, r.valid_from
+	`).all({ model: group.model_id, revision: group.revision_id }) as {
+		variant_code: string;
+		variant_name: string;
+		code: string;
+		status: string;
+		valid_from: string;
+		valid_to: string | null;
+	}[];
+	const serials = (db.prepare(`
+		SELECT i.serial FROM instances i JOIN revisions r ON r.id = i.revision_id JOIN variants v ON v.id = r.variant_id
+		WHERE v.model_id = $model AND ($lot IS NULL OR i.lot_id = $lot)
+		ORDER BY i.serial
+	`).all({ model: group.model_id, lot: group.lot_id }) as { serial: string }[]).map((row) => row.serial);
+	const versions = loadVersions(db, { model: group.model_id, revision: group.revision_id, lot: group.lot_id, instance: null });
+	const visibleVersions = versions.filter((version) => hasRights(rights, version.visibility));
+	const identifier = granularity === "model" ? group.pms_id : group.lot_code!;
+
+	const body = {
+		granularity,
+		identifier,
+		passportUrl: `${PUBLIC_URL}/p/${granularity}/${encodeURIComponent(identifier)}`,
+		manufacturer: { name: group.manufacturer_name, country: group.manufacturer_country },
+		model: { pmsId: group.pms_id, name: group.name, family: group.family, description: group.description },
+		variants: [...Map.groupBy(revisions, (row) => row.variant_code).values()].map((rows) => ({
+			code: rows[0].variant_code,
+			name: rows[0].variant_name,
+			revisions: rows.map((row) => ({ code: row.code, status: row.status, validFrom: row.valid_from, validTo: row.valid_to })),
+		})),
+		lot: group.lot_code === null ? null : { code: group.lot_code, producedAt: group.lot_produced_at!, plant: group.plant! },
+		instances: { count: serials.length, serials: hasRights(rights, Right.ReadManufacturing) ? serials : null },
+		documents: toDocumentDtos(visibleVersions),
+		restricted: { documentVersions: versions.length - visibleVersions.length },
+		access: { rights, rightNames: rightNames(rights) },
+	};
+	return { ...body, integrity: { snapshotHash: sha256(canonicalJson(body)), hashAlgorithm: "sha256" } };
+}
+
+/** Passport of everything built to a PMS model, undefined for an unknown model */
+export function buildModelPassport(db: DatabaseSync, pmsId: string, rights: number): GroupPassportDto | undefined
+{
+	const group = db.prepare(`
+		SELECT ${GROUP_COLUMNS}, NULL AS revision_id, NULL AS lot_id, NULL AS lot_code, NULL AS lot_produced_at, NULL AS plant
+		FROM models m JOIN manufacturers mf ON mf.id = m.manufacturer_id
+		WHERE m.pms_id = ?
+	`).get(pmsId) as GroupRow | undefined;
+	return group && buildGroupPassport(db, "model", group, rights);
+}
+
+/** Passport of a production lot, undefined for an unknown lot */
+export function buildLotPassport(db: DatabaseSync, code: string, rights: number): GroupPassportDto | undefined
+{
+	const group = db.prepare(`
+		SELECT ${GROUP_COLUMNS}, r.id AS revision_id, l.id AS lot_id, l.code AS lot_code, l.produced_at AS lot_produced_at, l.plant
+		FROM lots l
+		JOIN revisions r ON r.id = l.revision_id
+		JOIN variants v ON v.id = r.variant_id
+		JOIN models m ON m.id = v.model_id
+		JOIN manufacturers mf ON mf.id = m.manufacturer_id
+		WHERE l.code = ?
+	`).get(code) as GroupRow | undefined;
+	return group && buildGroupPassport(db, "lot", group, rights);
 }

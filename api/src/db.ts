@@ -165,6 +165,18 @@ BEGIN
 END;
 `;
 
+/** Applied on every start: who published a document version through the platform and why */
+const PUBLICATIONS_SCHEMA = `
+CREATE TABLE IF NOT EXISTS document_publications (
+	version_id INTEGER PRIMARY KEY REFERENCES document_versions(id),
+	user_id INTEGER NOT NULL,
+	username TEXT NOT NULL,
+	organization TEXT NOT NULL,
+	reason TEXT NOT NULL,
+	published_at TEXT NOT NULL
+);
+`;
+
 export function openDatabase(path: string, seed: (db: DatabaseSync) => void): DatabaseSync
 {
 	const isNew = !existsSync(path);
@@ -172,6 +184,7 @@ export function openDatabase(path: string, seed: (db: DatabaseSync) => void): Da
 	db.exec("PRAGMA foreign_keys = ON");
 	db.exec(ACCOUNTS_SCHEMA);
 	db.exec(AUDIT_SCHEMA);
+	db.exec(PUBLICATIONS_SCHEMA);
 	if (!isNew)
 	{
 		return db;

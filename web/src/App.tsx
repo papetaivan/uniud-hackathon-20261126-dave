@@ -1,8 +1,9 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import type { SessionDto, UserDto } from "../../shared/accounts.ts";
-import type { PassportDto } from "../../shared/passport.ts";
+import type { GroupPassportDto, PassportDto } from "../../shared/passport.ts";
 import { hasRights, Right } from "../../shared/rights.ts";
-import { login, logout, passportUrl } from "./api.ts";
+import { groupPassportUrl, login, logout, passportUrl } from "./api.ts";
+import { GroupPassport } from "./GroupPassport.tsx";
 import { roleLabel } from "./labels.ts";
 import { Passport } from "./Passport.tsx";
 import { AuditPage } from "./pages/Audit.tsx";
@@ -82,7 +83,7 @@ function Page({ route, user }: { route: string[]; user: UserDto })
 		case "eventi":
 			return <EventsPage />;
 		case "documenti":
-			return <DocumentsPage />;
+			return <DocumentsPage rights={user.rights} />;
 		case "integrazioni":
 			return <IntegrationsPage rights={user.rights} />;
 		case "registro":
@@ -241,11 +242,9 @@ function Admin({ user, onLogout }: { user: UserDto; onLogout: () => void })
 	);
 }
 
-/** Page opened by the QR code: public data only, no admin chrome, no account needed */
-function PublicPassport({ serial }: { serial: string })
+/** Pages opened by a QR code: public data only, no admin chrome, no account needed */
+function PublicPage({ children }: { children: ReactNode })
 {
-	const passport = useApi<PassportDto>(passportUrl(serial, Right.ReadPublic));
-
 	return (
 		<div className="min-h-screen">
 			<header className="bg-navy px-4 py-3 text-white">
@@ -255,14 +254,32 @@ function PublicPassport({ serial }: { serial: string })
 				</div>
 			</header>
 			<main className="mx-auto max-w-5xl px-4 py-6">
-				<Loader state={passport}>
-					{(data) => <Passport passport={data} onChanged={passport.reload} />}
-				</Loader>
+				{children}
 				<p className="mt-8 text-center text-xs text-slate-400">
-					Vista pubblica. Identificazione del prodotto tramite QR: il codice identifica l'esemplare ma non ne prova l'autenticità.
+					Vista pubblica. Identificazione del prodotto tramite QR: il codice identifica il prodotto ma non ne prova l'autenticità.
 				</p>
 			</main>
 		</div>
+	);
+}
+
+function PublicPassport({ serial }: { serial: string })
+{
+	const passport = useApi<PassportDto>(passportUrl(serial, Right.ReadPublic));
+	return (
+		<PublicPage>
+			<Loader state={passport}>{(data) => <Passport passport={data} onChanged={passport.reload} />}</Loader>
+		</PublicPage>
+	);
+}
+
+function PublicGroupPassport({ granularity, id }: { granularity: GroupPassportDto["granularity"]; id: string })
+{
+	const passport = useApi<GroupPassportDto>(groupPassportUrl(granularity, id, Right.ReadPublic));
+	return (
+		<PublicPage>
+			<Loader state={passport}>{(data) => <GroupPassport passport={data} />}</Loader>
+		</PublicPage>
 	);
 }
 
@@ -281,6 +298,12 @@ function Console()
 
 export function App()
 {
+	const group = location.pathname.match(/^\/p\/(model|lot)\/([^/]+)$/);
+	if (group)
+	{
+		return <PublicGroupPassport granularity={group[1] as GroupPassportDto["granularity"]} id={decodeURIComponent(group[2])} />;
+	}
+
 	const publicSerial = location.pathname.match(/^\/p\/([^/]+)$/)?.[1];
 	return publicSerial ? <PublicPassport serial={decodeURIComponent(publicSerial)} /> : <Console />;
 }

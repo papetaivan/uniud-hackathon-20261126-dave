@@ -1,7 +1,7 @@
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import { randomUUID } from "node:crypto";
 import type { LoginDto, NewUserDto, SessionDto, UserDto, UserUpdateDto } from "../../shared/accounts.ts";
-import { EVENT_TYPES, type ErrorDto, type NewEventDto } from "../../shared/passport.ts";
+import { EVENT_TYPES, type ErrorDto, type GroupPassportDto, type NewDocumentVersionDto, type NewEventDto } from "../../shared/passport.ts";
 import { ALL_RIGHTS, hasRights, Right } from "../../shared/rights.ts";
 import { createUser, deleteUser, findSessionUser, findUser, listUsers, SESSION_MAX_AGE, seedUsers, signIn, signOut, updateUser } from "./accounts.ts";
 import type { NewInstanceDto } from "../../shared/admin.ts";
@@ -13,7 +13,8 @@ import { importErpSerials } from "./import/erp.ts";
 import { checkTolomeo, syncTolomeoModels } from "./import/tolomeo.ts";
 import { appendEvent, loadEvents } from "./events.ts";
 import { createInstance, SERIAL_PATTERN } from "./instances.ts";
-import { buildExport, buildIntegrityReport, buildPassport, findInstance } from "./passport.ts";
+import { DOCUMENT_TYPES, MAX_DOCUMENT_BYTES, publishVersion } from "./documents.ts";
+import { buildExport, buildIntegrityReport, buildLotPassport, buildModelPassport, buildPassport, findInstance } from "./passport.ts";
 import { notarize } from "./notary.ts";
 import { seed } from "./seed.ts";
 
@@ -268,6 +269,46 @@ app.get<SerialRequest>("/api/passports/:serial", passportSchema, servePassport);
 /** The identifier URL in the QR code: the reverse proxy (Vite in development) sends JSON requests here and browsers to the page */
 app.get<SerialRequest>("/p/:serial", passportSchema, servePassport);
 
+type GroupRequest = { Params: { id: string }; Querystring: { rights?: number } };
+
+const groupSchema = {
+	schema: {
+		params: { type: "object", required: ["id"], properties: { id: { type: "string", pattern: "^[A-Za-z0-9-]{1,64}$" } } },
+		querystring: rightsQuery,
+	},
+};
+
+/** Model and lot passports: the identifier granularities above the single unit */
+function serveGroupPassport(build: (id: string, rights: number) => GroupPassportDto | undefined)
+{
+	return async (request: FastifyRequest<GroupRequest>, reply: FastifyReply) =>
+	{
+		const passport = build(request.params.id, viewRights(request));
+		if (!passport)
+		{
+			return reply.code(404).send(error(`No passport for ${request.params.id}`));
+		}
+
+		notarize(db, {
+			resourceType: `${passport.granularity}_passport`,
+			resourceId: passport.identifier,
+			hashAlgorithm: passport.integrity.hashAlgorithm,
+			hashValue: passport.integrity.snapshotHash,
+			rights: passport.access.rights,
+			publisherId: passport.manufacturer.name,
+			timestamp: new Date().toISOString(),
+		});
+		return passport;
+	};
+}
+
+const serveModelPassport = serveGroupPassport((pmsId, rights) => buildModelPassport(db, pmsId, rights));
+const serveLotPassport = serveGroupPassport((code, rights) => buildLotPassport(db, code, rights));
+app.get<GroupRequest>("/api/models/:id/passport", groupSchema, serveModelPassport);
+app.get<GroupRequest>("/api/lots/:id/passport", groupSchema, serveLotPassport);
+app.get<GroupRequest>("/p/model/:id", groupSchema, serveModelPassport);
+app.get<GroupRequest>("/p/lot/:id", groupSchema, serveLotPassport);
+
 app.get<SerialRequest>("/api/passports/:serial/export", passportSchema, async (request, reply) =>
 {
 	const instance = findInstance(db, request.params.serial);
@@ -392,9 +433,50 @@ app.get<{ Params: { id: number } }>(
 		}
 
 		return reply
-			.header("Content-Type", `${version.mime_type}; charset=utf-8`)
+			.header("Content-Type", version.mime_type.startsWith("text/") ? `${version.mime_type}; charset=utf-8` : version.mime_type)
+			.header("X-Content-Type-Options", "nosniff")
 			.header("X-Content-SHA256", version.hash)
 			.send(Buffer.from(version.content));
+	},
+);
+
+const newVersionBody = {
+	type: "object",
+	required: ["version", "language", "scope", "target", "visibility", "reason", "mimeType", "contentBase64"],
+	additionalProperties: false,
+	properties: {
+		documentId: { type: "integer", minimum: 1 },
+		title: { type: "string", minLength: 1, maxLength: 200 },
+		type: { type: "string", pattern: "^[a-z_]{1,50}$" },
+		version: { type: "string", pattern: "^[A-Za-z0-9.-]{1,20}$" },
+		language: { type: "string", pattern: "^[a-z]{2}$" },
+		scope: { type: "string", enum: ["model", "revision", "lot", "instance"] },
+		target: { type: "string", minLength: 1, maxLength: 100 },
+		visibility: { type: "string", enum: Object.keys(Right) },
+		reason: { type: "string", minLength: 1, maxLength: 1000 },
+		mimeType: { type: "string", enum: DOCUMENT_TYPES },
+		contentBase64: { type: "string", minLength: 1 },
+	},
+} as const;
+
+app.post<{ Body: NewDocumentVersionDto }>(
+	"/api/documents/versions",
+	{ schema: { body: newVersionBody }, bodyLimit: Math.ceil(MAX_DOCUMENT_BYTES * 4 / 3) + 64 * 1024 },
+	async (request, reply) =>
+	{
+		const { user } = request;
+		if (!user || !hasRights(user.rights, Right.WriteDocuments))
+		{
+			return reply.code(403).send(error("Publishing documents requires the WriteDocuments right"));
+		}
+
+		const outcome = publishVersion(db, request.body, user, new Date());
+		if (outcome.result === "rejected")
+		{
+			return reply.code(422).send(error(outcome.reason));
+		}
+
+		return reply.code(201).send({ versionId: outcome.versionId });
 	},
 );
 

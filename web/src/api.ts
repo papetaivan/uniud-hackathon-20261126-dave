@@ -1,5 +1,5 @@
 import type { LoginDto, NewUserDto, SessionDto, UserDto, UserUpdateDto } from "../../shared/accounts.ts";
-import type { ErrorDto, IntegrityReportDto, NewEventDto, PassportDto } from "../../shared/passport.ts";
+import type { ErrorDto, Granularity, IntegrityReportDto, NewDocumentVersionDto, NewEventDto, PassportDto } from "../../shared/passport.ts";
 
 export class ApiError extends Error
 {
@@ -33,6 +33,18 @@ export function passportUrl(serial: string, rights?: number): string
 {
 	const url = `/api/passports/${encodeURIComponent(serial)}`;
 	return rights === undefined ? url : `${url}?rights=${rights}`;
+}
+
+/** Model or lot passport; `rights` narrows the view as for an instance */
+export function groupPassportUrl(granularity: Exclude<Granularity, "instance">, id: string, rights?: number): string
+{
+	const url = `/api/${granularity === "model" ? "models" : "lots"}/${encodeURIComponent(id)}/passport`;
+	return rights === undefined ? url : `${url}?rights=${rights}`;
+}
+
+export function publishDocumentVersion(version: NewDocumentVersionDto): Promise<{ versionId: number }>
+{
+	return sendJson("/api/documents/versions", "POST", version);
 }
 
 export function fetchPassport(serial: string): Promise<PassportDto>

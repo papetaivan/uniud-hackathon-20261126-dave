@@ -6,7 +6,7 @@ Short records for the decisions listed in section 3.1.4.2 of the challenge, plus
 Models, variants and revisions are imported from the PMS export and keep the PMS UUID as a stable technical id (`models.pms_id`). Other systems stay authoritative for their own data: ERP for serials, lots and production dates, MES for tests, field service for maintenance. Each event records its `source_system`.
 
 ## ADR-02 Distinct identities for model, lot and instance
-Model, revision, lot and instance are separate tables with their own ids. The instance stores only its production revision and lot; model and variant are reached through the revision, so they cannot contradict it. The ERP adapter rejects a serial whose revision differs from the revision of its lot.
+Model, revision, lot and instance are separate tables with their own ids. The instance stores only its production revision and lot; model and variant are reached through the revision, so they cannot contradict it. The ERP adapter rejects a serial whose revision differs from the revision of its lot. Each identity has its own passport URL (`/p/model/…`, `/p/lot/…`, `/p/<serial>`), so the granularity of an identifier is explicit.
 
 ## ADR-03 The passport is generated, not stored
 The passport is assembled on each request from current data and the requester's rights. There is no static PDF or stored passport document.

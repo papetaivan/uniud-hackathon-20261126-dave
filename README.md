@@ -57,7 +57,9 @@ Demo accounts are created from `api/data/users.json` on the first start, the pas
 4. Log in as `auditor`, press *Verifica completa*: event hash chain, document hashes, published snapshot registry.
 5. Run `npm run tamper` (edits event #4 directly in SQLite) and reload: the chain is reported broken at event #4.
 6. *Vista JSON* shows the same object the page renders; QR and `/p/:serial` resolve to the public passport.
-7. *Integrazioni*: *Verifica connessione* calls the real ToloMEO API (`GET /iot/models`) and shows its actual answer; *Sincronizza modelli* imports the models once the token has PMS access.
+7. On the passport, *Modello* and *Lotto* open the model and lot passports (`/p/model/:pmsId`, `/p/lot/:code`): documents valid for every unit they cover, the instance count, serials with `ReadManufacturing`.
+8. As `produttore`, *Documenti → Pubblica una versione* uploads a new version: the previous current version for the same target becomes superseded, the author and the reason are shown with the version.
+9. *Integrazioni*: *Verifica connessione* calls the real ToloMEO API (`GET /iot/models`) and shows its actual answer; *Sincronizza modelli* imports the models once the token has PMS access.
 
 ## Architecture
 
@@ -127,7 +129,13 @@ The passport routes accept `?rights=N` to narrow the view below the session mask
 - Instances are created through `POST /api/instances` (JSON) or `POST /api/imports/erp` (SAP CSV, also *Integrazioni → Importazione ERP*); both need `ManageIntegrations` and go through one function, `createInstance()`.
 - A record the same source already delivered (same serial, source system and source reference) is reported as unchanged, so imports can be repeated.
 - An invalid CSV row is quarantined with its line and cause; the other rows are imported.
-- `/p/:serial` is the identifier URL: Vite (a reverse proxy in production) sends requests with `Accept: application/json` or `?format=json` to the API and browsers to the page.
+- `/p/:serial`, `/p/model/:pmsId` and `/p/lot/:code` are the identifier URLs, one per granularity: Vite (a reverse proxy in production) sends requests with `Accept: application/json` or `?format=json` to the API and browsers to the page.
+
+### Document publishing
+
+- `POST /api/documents/versions` needs `WriteDocuments` and takes the file as base64 with its target: PMS id of the model, `VARIANT/REVISION`, lot code or serial number; a target matching more than one record is rejected.
+- Accepted are PDF, PNG, JPEG and UTF-8 text up to 5 MB; the first bytes must match the declared type. HTML and SVG are refused, files are served with `X-Content-Type-Options: nosniff`.
+- The current version of the same document for the same target becomes superseded; versions for other targets keep applying to the products they were issued for. Author, organization and reason are stored in `document_publications`.
 
 ## API
 
@@ -161,13 +169,16 @@ The passport routes accept `?rights=N` to narrow the view below the session mask
 | POST | `/api/instances` | Body `NewInstanceDto`, needs `ManageIntegrations`; `201` created, `200` unchanged, `422` rejected with the cause |
 | POST | `/api/imports/erp` | `text/csv` body, needs `ManageIntegrations`; returns created, unchanged and quarantined rows |
 | GET | `/api/audit?resource=X` | Audit log, needs `ReadAudit`; optionally one serial, id or username |
+| GET | `/api/models/:pmsId/passport?rights=N` | Model passport, `404` unknown model; also `/p/model/:pmsId` with JSON negotiation |
+| GET | `/api/lots/:code/passport?rights=N` | Lot passport, `404` unknown lot; also `/p/lot/:code` with JSON negotiation |
+| POST | `/api/documents/versions` | Body `NewDocumentVersionDto`, needs `WriteDocuments`; `201`, `422` rejected with the cause |
 
 ## Simulated or not implemented
 
 - Authentication: local accounts only, without organizations, delegation, password reset by email, login rate limiting or `Secure` cookies (the demo runs on plain HTTP).
 - PMS and ERP data: demo exports in `api/data/`, read through adapters at seed time.
 - ToloMEO PMS: the live connector reads `GET https://apis.tolomeo-devel.io/iot/models` (`{ models: [{ id, name, description, tags }] }`, as in `tlm-cli`); an account without PMS permissions gets 403, without credentials 401. Imported models get a default variant and revision.
-- Documents are small text placeholders stored in SQLite; no upload, antivirus or object storage.
+- Documents are stored in SQLite as BLOBs; no antivirus scan or object storage. The demo documents are small text placeholders.
 - Notarization: internal table only; a timestamp authority or ledger would replace `notarize()`.
 - Backups are local copies on the same disk; off-site storage is left to the deployment.
 - Not done: data carriers other than QR, multilingual content, EU registry adapter, configurable regulatory schemas, configurable field mapping for imports, webhooks.
