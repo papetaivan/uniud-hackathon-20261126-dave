@@ -192,6 +192,9 @@ CREATE TABLE IF NOT EXISTS product_attributes (
 );
 `;
 
+/** Full structure in creation order, as written to schema.sql */
+export const SCHEMA_SQL = [SCHEMA, ACCOUNTS_SCHEMA, AUDIT_SCHEMA, PUBLICATIONS_SCHEMA, ATTRIBUTES_SCHEMA].map(part => part.trim()).join("\n\n");
+
 export function openDatabase(path: string, seed: (db: DatabaseSync) => void): DatabaseSync
 {
 	const isNew = !existsSync(path);

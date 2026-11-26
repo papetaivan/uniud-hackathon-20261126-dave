@@ -6,6 +6,7 @@
 		"dev": "node --env-file-if-exists=../.env.local.defaults --env-file-if-exists=../.env.local --watch src/server.ts",
 		"start": "node --env-file-if-exists=../.env.local.defaults --env-file-if-exists=../.env.local src/server.ts",
 		"reset": "rm -f passport.db",
+		"schema": "node src/schema.ts",
 		"tamper": "node src/tamper.ts",
 		"typecheck": "tsc --noEmit"
 	},
