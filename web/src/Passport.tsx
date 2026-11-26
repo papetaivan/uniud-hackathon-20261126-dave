@@ -37,9 +37,7 @@ export function QrCode({ url }: { url: string })
 export function Passport({ passport, onChanged }: Props)
 {
 	const [showJson, setShowJson] = useState(false);
-	const { restricted } = passport;
 	const { rights } = passport.access;
-	const hasRestricted = restricted.events > 0 || restricted.documentVersions > 0 || restricted.attributes > 0;
 
 	const identity: [string, ReactNode][] = [
 		["Modello", <a key="model" href={`/p/model/${encodeURIComponent(passport.model.pmsId)}`} className="text-teal-dark hover:underline">{passport.model.name} · {passport.model.family}</a>],
@@ -77,13 +75,6 @@ export function Passport({ passport, onChanged }: Props)
 				</div>
 				<QrCode url={passport.passportUrl} />
 			</section>
-
-			{hasRestricted && (
-				<div className="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm text-indigo-800">
-					🔒 {restricted.events} eventi, {restricted.documentVersions} versioni di documenti e {restricted.attributes} attributi sono riservati
-					e non vengono inviati con i diritti attuali.
-				</div>
-			)}
 
 			{showJson
 				? (

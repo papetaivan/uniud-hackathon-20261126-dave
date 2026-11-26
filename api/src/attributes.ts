@@ -12,7 +12,7 @@ type AttributeRow = { scope: DocumentScope; key: string; value: string; unit: st
  * Effective attributes of a product: a more specific level overrides the inherited value without touching the definition above.
  * Visibility applies to the effective value, so a restricted override never falls back to the public inherited one.
  */
-export function loadAttributes(db: DatabaseSync, target: ProductTarget, rights: number): { visible: AttributeDto[]; restricted: number }
+export function loadAttributes(db: DatabaseSync, target: ProductTarget, rights: number): AttributeDto[]
 {
 	const rows = db.prepare(`
 		SELECT scope, key, value, unit, visibility, source_system FROM product_attributes
@@ -22,19 +22,17 @@ export function loadAttributes(db: DatabaseSync, target: ProductTarget, rights: 
 	const effective = [...Map.groupBy(rows, (row) => row.key).values()]
 		.map((candidates) => candidates.toSorted((a, b) => SPECIFICITY.indexOf(b.scope) - SPECIFICITY.indexOf(a.scope))[0])
 		.toSorted((a, b) => a.key.localeCompare(b.key));
-	const visible = effective.filter((row) => hasRights(rights, row.visibility));
 
-	return {
-		visible: visible.map((row) => ({
+	return effective
+		.filter((row) => hasRights(rights, row.visibility))
+		.map((row) => ({
 			key: row.key,
 			value: row.value,
 			unit: row.unit,
 			scope: row.scope,
 			visibility: rightNames(row.visibility)[0],
 			sourceSystem: row.source_system,
-		})),
-		restricted: effective.length - visible.length,
-	};
+		}));
 }
 
 type SeedAttribute = Omit<AttributeDto, "scope" | "visibility"> & { appliesTo: Partial<Record<DocumentScope, string>>; visibility: RightName };
@@ -44,9 +42,7 @@ export function seedAttributes(db: DatabaseSync): void
 {
 	const { count } = db.prepare("SELECT COUNT(*) AS count FROM product_attributes").get() as { count: number };
 	if (count > 0)
-	{
 		return;
-	}
 
 	const attributes = JSON.parse(readFileSync(new URL("../data/attributes.json", import.meta.url), "utf8")) as SeedAttribute[];
 	const insert = db.prepare(`

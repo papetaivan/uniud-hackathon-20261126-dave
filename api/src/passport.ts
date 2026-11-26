@@ -210,13 +210,8 @@ export function buildPassport(db: DatabaseSync, instance: InstanceRow, rights: n
 		events: visibleEvents
 			.toSorted((a, b) => a.occurred_at.localeCompare(b.occurred_at))
 			.map((event) => toEventDto(event, correctedBy)),
-		attributes: attributes.visible,
+		attributes,
 		documents: toDocumentDtos(visibleVersions),
-		restricted: {
-			events: events.length - visibleEvents.length,
-			documentVersions: versions.length - visibleVersions.length,
-			attributes: attributes.restricted,
-		},
 		access: { rights, rightNames: rightNames(rights) },
 	};
 
@@ -329,9 +324,8 @@ function buildGroupPassport(db: DatabaseSync, granularity: "model" | "lot", grou
 		})),
 		lot: group.lot_code === null ? null : { code: group.lot_code, producedAt: group.lot_produced_at!, plant: group.plant! },
 		instances: { count: serials.length, serials: hasRights(rights, Right.ReadManufacturing) ? serials : null },
-		attributes: attributes.visible,
+		attributes,
 		documents: toDocumentDtos(visibleVersions),
-		restricted: { documentVersions: versions.length - visibleVersions.length, attributes: attributes.restricted },
 		access: { rights, rightNames: rightNames(rights) },
 	};
 	return { ...body, integrity: { snapshotHash: sha256(canonicalJson(body)), hashAlgorithm: "sha256" } };

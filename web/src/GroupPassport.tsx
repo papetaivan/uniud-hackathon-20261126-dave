@@ -32,13 +32,6 @@ export function GroupPassport({ passport }: { passport: GroupPassportDto })
 				<QrCode url={passport.passportUrl} />
 			</section>
 
-			{(passport.restricted.documentVersions > 0 || passport.restricted.attributes > 0) && (
-				<div className="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm text-indigo-800">
-					🔒 {passport.restricted.documentVersions} versioni di documenti e {passport.restricted.attributes} attributi sono riservati e non
-					vengono inviati con i diritti attuali.
-				</div>
-			)}
-
 			<div className="grid gap-5 lg:grid-cols-[1fr_380px]">
 				<div className="space-y-5">
 					<Card title={lot ? "Revisione di produzione" : "Varianti e revisioni"}>

@@ -115,7 +115,6 @@ export type PassportDto = {
 	events: EventDto[];
 	attributes: AttributeDto[];
 	documents: DocumentDto[];
-	restricted: { events: number; documentVersions: number; attributes: number };
 	access: { rights: number; rightNames: RightName[] };
 	integrity: {
 		eventChainValid: boolean;
@@ -140,7 +139,6 @@ export type GroupPassportDto = {
 	instances: { count: number; serials: string[] | null };
 	attributes: AttributeDto[];
 	documents: DocumentDto[];
-	restricted: { documentVersions: number; attributes: number };
 	access: { rights: number; rightNames: RightName[] };
 	integrity: { snapshotHash: string; hashAlgorithm: "sha256" };
 };
