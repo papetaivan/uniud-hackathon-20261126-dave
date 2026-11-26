@@ -1,6 +1,7 @@
 import type { OverviewDto, SourceDto } from "../../../shared/admin.ts";
 import { EVENT_LABELS, formatDateTime, SOURCE_LABELS, STATUS_LABELS } from "../labels.ts";
 import { Card, Loader, PageHeader, Tag, useApi } from "../ui.tsx";
+import { instancesUrl } from "./Catalog.tsx";
 
 export function Overview()
 {
@@ -73,10 +74,12 @@ export function Overview()
 									<ul className="space-y-2">
 										{data.statuses.map(({ status, instances }) => (
 											<li key={status} className="text-sm">
-												<div className="flex justify-between"><span>{STATUS_LABELS[status]}</span><span className="text-slate-500">{instances}</span></div>
-												<div className="mt-1 h-1.5 rounded-full bg-slate-100">
-													<div className="h-1.5 rounded-full bg-teal" style={{ width: `${(instances / data.counts.instances) * 100}%` }} />
-												</div>
+												<a href={instancesUrl({ status })} className="block hover:text-teal-dark">
+													<div className="flex justify-between"><span>{STATUS_LABELS[status]}</span><span className="text-slate-500">{instances}</span></div>
+													<div className="mt-1 h-1.5 rounded-full bg-slate-100">
+														<div className="h-1.5 rounded-full bg-teal" style={{ width: `${(instances / data.counts.instances) * 100}%` }} />
+													</div>
+												</a>
 											</li>
 										))}
 									</ul>

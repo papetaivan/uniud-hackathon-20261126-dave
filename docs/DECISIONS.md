@@ -24,7 +24,7 @@ The passport carries document metadata, version, hash and a URL; content is fetc
 Every event and document version carries the right required to read it. The server drops what the requester may not see and reports only how many items were withheld.
 
 ## ADR-08 Access rights as a bitmask
-Rights are bits (`ReadPublic`, `ReadService`, `WriteEvents`, …) combined with OR; roles are named presets over them. Adding a right does not change existing masks, and any combination can be granted without new role types. In the prototype the mask comes from the request; in production it comes from the authenticated user, organization and delegations.
+Rights are bits (`ReadPublic`, `ReadService`, `WriteEvents`, …) combined with OR; roles are named presets over them. Adding a right does not change existing masks, and any combination can be granted without new role types. The mask is stored per user and read from the session on every request; a request may only narrow it. Organizations and delegations would add masks on top without changing the filtering.
 
 ## ADR-09 Hashes and snapshots from the MVP
 SHA-256 is stored for every document version and every event (as a hash chain). Each served passport view is hashed over canonical JSON and recorded once in the notarization registry.

@@ -1,9 +1,9 @@
+import { type ReactNode, useState } from "react";
 import type { InstanceRowDto, ModelTreeDto } from "../../../shared/admin.ts";
 import type { LifecycleStatus, PassportDto } from "../../../shared/passport.ts";
 import { passportUrl } from "../api.ts";
 import { formatDate, formatDateTime, STATUS_LABELS } from "../labels.ts";
 import { Passport } from "../Passport.tsx";
-import { type ReactNode, useState } from "react";
 import { Card, cell, Loader, PageHeader, StatusBadge, Table, Tag, useApi } from "../ui.tsx";
 
 const FILTER_LABELS = { model: "Modello", variant: "Variante", revision: "Revisione", lot: "Lotto", status: "Stato" };
@@ -97,12 +97,13 @@ export function InstancesPage()
 {
 	const instances = useApi<InstanceRowDto[]>("/api/instances");
 	const [query, setQuery] = useState("");
-	const [status, setStatus] = useState<LifecycleStatus | "">("");
+	const filter = readFilter();
+	const activeKeys = Object.keys(filter) as FilterKey[];
 
 	return (
 		<>
 			<PageHeader title="Esemplari" subtitle="Singoli prodotti fisici con numero di serie e passaporto" />
-			<div className="mb-4 flex flex-wrap gap-2">
+			<div className="mb-4 flex flex-wrap items-center gap-2">
 				<input
 					value={query}
 					onChange={(event) => setQuery(event.target.value)}
@@ -110,20 +111,31 @@ export function InstancesPage()
 					className="w-72 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm"
 				/>
 				<select
-					value={status}
-					onChange={(event) => setStatus(event.target.value as LifecycleStatus | "")}
+					value={filter.status ?? ""}
+					onChange={(event) => (location.hash = instancesUrl({ ...filter, status: event.target.value }))}
 					className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm"
 				>
 					<option value="">Tutti gli stati</option>
 					{(Object.keys(STATUS_LABELS) as LifecycleStatus[]).map((value) => <option key={value} value={value}>{STATUS_LABELS[value]}</option>)}
 				</select>
+				{activeKeys.map((key) => (
+					<a
+						key={key}
+						href={instancesUrl({ ...filter, [key]: "" })}
+						title="Rimuovi filtro"
+						className="rounded-full bg-teal/10 px-3 py-1 text-xs text-teal-dark hover:bg-teal/20"
+					>
+						{FILTER_LABELS[key]}: <span className="font-medium">{key === "status" ? STATUS_LABELS[filter.status as LifecycleStatus] : filter[key]}</span> ✕
+					</a>
+				))}
+				{activeKeys.length > 1 && <a href="#/esemplari" className="text-xs text-slate-500 hover:underline">Azzera filtri</a>}
 			</div>
 			<Loader state={instances}>
 				{(list) =>
 				{
 					const needle = query.trim().toLowerCase();
 					const rows = list.filter((row) =>
-						(!status || row.status === status)
+						activeKeys.every((key) => row[key] === filter[key])
 						&& (!needle || [row.serial, row.model, row.lot ?? "", row.variant].some((value) => value.toLowerCase().includes(needle)))
 					);
 					return (
@@ -131,11 +143,15 @@ export function InstancesPage()
 							{rows.map((row) => (
 								<tr key={row.serial} className="cursor-pointer hover:bg-slate-50" onClick={() => (location.hash = `#/esemplari/${row.serial}`)}>
 									<td className={`${cell} font-mono font-medium text-teal-dark`}>{row.serial}</td>
-									<td className={cell}>{row.model}</td>
-									<td className={cell}>{row.variant} · rev. {row.revision}</td>
-									<td className={`${cell} font-mono text-xs`}>{row.lot ?? "—"}</td>
+									<td className={cell}><FilterLink filter={{ model: row.model }}>{row.model}</FilterLink></td>
+									<td className={cell}>
+										<FilterLink filter={{ model: row.model, variant: row.variant }}>{row.variant}</FilterLink>
+										{" · "}
+										<FilterLink filter={{ model: row.model, variant: row.variant, revision: row.revision }}>rev. {row.revision}</FilterLink>
+									</td>
+									<td className={`${cell} font-mono text-xs`}>{row.lot ? <FilterLink filter={{ lot: row.lot }}>{row.lot}</FilterLink> : "—"}</td>
 									<td className={cell}>{formatDate(row.producedAt)}</td>
-									<td className={cell}><StatusBadge status={row.status} /></td>
+									<td className={cell}><FilterLink filter={{ status: row.status }}><StatusBadge status={row.status} /></FilterLink></td>
 									<td className={`${cell} text-xs text-slate-500`}>
 										{row.events}
 										{row.lastEventAt && <div>ultimo {formatDateTime(row.lastEventAt)}</div>}

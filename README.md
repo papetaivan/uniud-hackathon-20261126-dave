@@ -40,13 +40,21 @@ npm run typecheck
 | `VF300-000124` | Full life cycle up to recycling, material recovery data |
 | `VF300-000287` | Revision 1.1: gets user manual v2.0 while 000123 gets v1.0 of the same document |
 
-The console has an overview, PMS models with variants and revisions, instances (66, two models, four lots), a global event log, documents, integrations and the notarization registry.
-The access menu in the top bar switches the rights mask (demo only).
+The console has an overview, PMS models with variants and revisions, instances (66, two models, four lots), a global event log, documents, integrations, the notarization registry and user management.
+It asks for a login; the public passport `/p/:serial` does not.
+Demo accounts are created from `api/data/users.json` on the first start, the password equals the username:
 
-1. Open `VF300-000123` as **Pubblico**: only public events and documents arrive; the banner counts what was withheld by the server.
-2. Switch to **Manutentore**: service events and the maintenance manual appear, the event form appears (`WriteEvents`).
-3. Register an event, or a correction of an existing one: the original stays, struck through and linked.
-4. Switch to **Auditor**, press *Verifica completa*: event hash chain, document hashes, published snapshot registry.
+| Username | Preset | Mask |
+|---|---|---|
+| `produttore` | Produttore | 511 |
+| `manutentore` | Manutentore | 39 |
+| `auditor` | Auditor | 31 |
+| `proprietario` | Proprietario | 3 |
+
+1. Open http://localhost:5173/p/VF300-000123: only public events and documents arrive; the banner counts what was withheld by the server.
+2. Log in as `manutentore` and open `VF300-000123`: service events and the maintenance manual appear, the event form appears (`WriteEvents`).
+3. Register an event, or a correction of an existing one: the original stays, struck through and linked; the author is the signed-in account.
+4. Log in as `auditor`, press *Verifica completa*: event hash chain, document hashes, published snapshot registry.
 5. Run `npm run tamper` (edits event #4 directly in SQLite) and reload: the chain is reported broken at event #4.
 6. *Vista JSON* shows the same object the page renders; QR and `/p/:serial` resolve to the public passport.
 7. *Integrazioni*: *Verifica connessione* calls the real ToloMEO API (`GET /iot/models`) and shows its actual answer; *Sincronizza modelli* imports the models once the token has PMS access.
@@ -66,6 +74,7 @@ React + Vite (web/)  --HTTP/JSON-->  Fastify (api/)  -->  SQLite (node:sqlite)
 - `api/src/events.ts` — append-only events, SHA-256 hash chain, status derived from history.
 - `api/src/notary.ts` — notarization interface; the MVP writes to an internal registry table.
 - `api/src/admin.ts` — console lists: overview, models, instances, event log, documents, sources, notary registry.
+- `api/src/accounts.ts` — users, scrypt password hashes, sessions.
 - `api/data/` — demo exports from PMS (models, variants, revisions), ERP (serials, lots), field events and documents.
 
 Domain: Product Model → Variant → Revision → Lot → Instance. An instance stores its production revision and lot; model and variant are reached through the revision, so they cannot disagree.
@@ -80,13 +89,23 @@ Rights are a bitmask; every piece of data carries the bit required to read it, a
 | 2 | `ReadOwner` | | Proprietario | 3 |
 | 4 | `ReadService` | | Manutentore | 39 |
 | 8 | `ReadManufacturing` | | Auditor | 31 |
-| 16 | `ReadAudit` | | Produttore | 255 |
+| 16 | `ReadAudit` | | Produttore | 511 |
 | 32 | `WriteEvents` | | | |
 | 64 | `WriteDocuments` | | | |
 | 128 | `ManageIntegrations` | | | |
+| 256 | `ManageUsers` | | | |
 
 A new right is a new bit; presets are just named masks and any combination works.
-**Demo simplification:** the client sends its mask as `?rights=`. A real deployment derives the mask from the authenticated user, organization and delegation; the filtering code stays the same.
+Each user stores a mask; the server reads it from the session on every request, so a change made in *Utenti* applies at once.
+An anonymous request gets `ReadPublic`.
+The passport routes accept `?rights=N` to narrow the view below the session mask (the public page sends `?rights=1`); it never adds rights.
+
+### Accounts
+
+- Login `POST /api/session` sets an `HttpOnly`, `SameSite=Strict` cookie with a random token valid for 7 days; SQLite keeps only its SHA-256.
+- Passwords are stored as scrypt hashes with a per-user salt.
+- A new password set by an administrator closes all sessions of that user; deleting a user deletes their sessions.
+- An administrator cannot delete their own account or remove `ManageUsers` from it, so one account can always manage users.
 
 ### Integrity
 
@@ -100,25 +119,32 @@ A new right is a new bit; presets are just named masks and any combination works
 | Method | Endpoint | Notes |
 |---|---|---|
 | GET | `/api/health` | |
-| GET | `/api/passports/:serial?rights=N` | Passport DTO, `404` unknown serial, `400` invalid serial or mask |
+| GET | `/api/session` | Current user and rights, `user: null` when anonymous |
+| POST | `/api/session` | Login, body `{ username, password }`, `401` on wrong credentials |
+| DELETE | `/api/session` | Logout |
+| GET | `/api/users` | Needs `ManageUsers` (`401` anonymous, `403` without the right) |
+| POST | `/api/users` | Body `NewUserDto`, `409` for a taken username |
+| PUT | `/api/users/:id` | Body `UserUpdateDto`; without `password` the password stays |
+| DELETE | `/api/users/:id` | `400` for the own account |
+| GET | `/api/passports/:serial?rights=N` | Passport DTO for the session rights, optionally narrowed by `rights`, `404` unknown serial, `400` invalid serial or mask |
 | GET | `/api/passports/:serial/events?rights=N` | Visible events |
 | GET | `/api/passports/:serial/documents?rights=N` | Visible documents with version history and applicability |
-| GET | `/api/passports/:serial/integrity?rights=N` | Needs `ReadAudit`, else `403` |
-| POST | `/api/passports/:serial/events?rights=N` | Needs `WriteEvents`; body `NewEventDto` |
-| GET | `/api/documents/versions/:id/content?rights=N` | Document file, `403` without the required bit |
-| GET | `/api/overview?rights=N` | Console dashboard |
+| GET | `/api/passports/:serial/integrity` | Needs `ReadAudit`, else `403` |
+| POST | `/api/passports/:serial/events` | Needs `WriteEvents`; body `NewEventDto`, author from the session |
+| GET | `/api/documents/versions/:id/content` | Document file, `403` without the required bit |
+| GET | `/api/overview` | Console dashboard |
 | GET | `/api/models` | Model → variant → revision tree with lot and instance counts |
-| GET | `/api/instances?rights=N` | Instances with derived status and hash chain check |
-| GET | `/api/events?rights=N` | Event log across all instances |
-| GET | `/api/documents?rights=N` | All document versions with their applicability target |
+| GET | `/api/instances` | Instances with derived status and hash chain check |
+| GET | `/api/events` | Event log across all instances |
+| GET | `/api/documents` | All document versions with their applicability target |
 | GET | `/api/sources` | Authoritative sources and record counts |
-| GET | `/api/notary?rights=N` | Notarization registry, needs `ReadAudit` |
+| GET | `/api/notary` | Notarization registry, needs `ReadAudit` |
 | GET | `/api/integrations/tolomeo` | Live check of the ToloMEO PMS API |
-| POST | `/api/integrations/tolomeo/sync?rights=N` | Imports PMS models, needs `ManageIntegrations` |
+| POST | `/api/integrations/tolomeo/sync` | Imports PMS models, needs `ManageIntegrations` |
 
 ## Simulated or not implemented
 
-- Authentication: none, rights are chosen in the UI (see above).
+- Authentication: local accounts only, without organizations, delegation, password reset by email, login rate limiting or `Secure` cookies (the demo runs on plain HTTP).
 - PMS and ERP data: demo exports in `api/data/`, read through adapters at seed time.
 - ToloMEO PMS: the live connector reads `GET https://apis.tolomeo-devel.io/iot/models` (`{ models: [{ id, name, description, tags }] }`, as in `tlm-cli`); an account without PMS permissions gets 403, without credentials 401. Imported models get a default variant and revision.
 - Documents are small text placeholders stored in SQLite; no upload, antivirus or object storage.

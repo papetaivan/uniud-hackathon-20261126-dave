@@ -25,16 +25,13 @@ export function UsersPage({ currentUserId }: { currentUserId: number })
 	const remove = (user: UserDto) =>
 	{
 		if (!confirm(`Eliminare l'account ${user.username}? Le sue sessioni verranno chiuse.`))
-		{
 			return;
-		}
 
 		deleteUser(user.id).then(() =>
 		{
 			if (editing?.id === user.id)
-			{
 				open(null);
-			}
+
 			users.reload();
 		}, (reason: Error) => alert(reason.message));
 	};
@@ -53,7 +50,7 @@ export function UsersPage({ currentUserId }: { currentUserId: number })
 			<div className="grid gap-5 xl:grid-cols-[1fr_420px]">
 				<Loader state={users}>
 					{(list) => (
-						<Table head={["Utente", "Organizzazione", "Profilo", "Diritti", "Creato", ""]}>
+						<Table head={["Utente", "Organizzazione", "Diritti", "Creato", ""]}>
 							{list.map((user) => (
 								<tr key={user.id} className={editing?.id === user.id ? "bg-teal/5" : ""}>
 									<td className={cell}>
@@ -61,9 +58,9 @@ export function UsersPage({ currentUserId }: { currentUserId: number })
 										<div className="font-mono text-xs text-slate-500">{user.username}</div>
 									</td>
 									<td className={cell}>{user.organization}</td>
-									<td className={cell}><Tag tone="teal">{roleLabel(user.rights)}</Tag></td>
-									<td className={`${cell} max-w-xs text-xs text-slate-500`}>
-										<code>{user.rights}</code> · {rightNames(user.rights).map((name) => RIGHT_LABELS[name]).join(", ")}
+									<td className={cell} title={rightNames(user.rights).map((name) => RIGHT_LABELS[name]).join(", ")}>
+										<Tag tone="teal">{roleLabel(user.rights)}</Tag>
+										<code className="ml-1.5 text-xs text-slate-400">{user.rights}</code>
 									</td>
 									<td className={`${cell} whitespace-nowrap text-xs`}>{formatDate(user.createdAt)}</td>
 									<td className={`${cell} whitespace-nowrap text-right text-xs`}>

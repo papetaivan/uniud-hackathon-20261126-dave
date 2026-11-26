@@ -1,14 +1,15 @@
 import { type FormEvent, useEffect, useState } from "react";
+import type { SessionDto, UserDto } from "../../shared/accounts.ts";
 import type { PassportDto } from "../../shared/passport.ts";
-import { PRESETS, type PresetName } from "../../shared/rights.ts";
-import { passportUrl } from "./api.ts";
-import { PRESET_LABELS } from "./labels.ts";
+import { hasRights, Right } from "../../shared/rights.ts";
+import { login, logout, passportUrl } from "./api.ts";
+import { roleLabel } from "./labels.ts";
 import { Passport } from "./Passport.tsx";
 import { InstancePage, InstancesPage, ModelsPage } from "./pages/Catalog.tsx";
 import { IntegrationsPage } from "./pages/Integrations.tsx";
 import { Overview } from "./pages/Overview.tsx";
 import { DocumentsPage, EventsPage, NotaryPage } from "./pages/Records.tsx";
-import { RightsPanel } from "./RightsPanel.tsx";
+import { UsersPage } from "./pages/Users.tsx";
 import { Loader, useApi } from "./ui.tsx";
 
 const ICONS = {
@@ -19,9 +20,12 @@ const ICONS = {
 	documents: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.6a1 1 0 01.7.3l5.4 5.4a1 1 0 01.3.7V19a2 2 0 01-2 2z",
 	integrations: "M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4",
 	notary: "M9 12l2 2 4-4m5.6-4A12 12 0 0112 3a12 12 0 01-8.6 3A12 12 0 003 9c0 5.6 3.8 10.3 9 11.6 5.2-1.3 9-6 9-11.6 0-1-.1-2-.4-3z",
+	users: "M17 20h5v-2a3 3 0 00-5.4-1.8M17 20H7m10 0v-2c0-.7-.1-1.3-.4-1.8M7 20H2v-2a3 3 0 015.4-1.8M7 20v-2c0-.7.1-1.3.4-1.8m0 0a5 5 0 019.2 0M15 7a3 3 0 11-6 0 3 3 0 016 0z",
 };
 
-const NAVIGATION = [
+type NavigationItem = { path: string; label: string; icon: string; right?: number };
+
+const NAVIGATION: { section: string; items: NavigationItem[] }[] = [
 	{
 		section: "Tracciabilità",
 		items: [
@@ -37,6 +41,7 @@ const NAVIGATION = [
 		items: [
 			{ path: "integrazioni", label: "Integrazioni", icon: ICONS.integrations },
 			{ path: "registro", label: "Notarizzazione", icon: ICONS.notary },
+			{ path: "utenti", label: "Utenti", icon: ICONS.users, right: Right.ManageUsers },
 		],
 	},
 ];
@@ -62,7 +67,7 @@ function useHashRoute(): string[]
 	return hash.replace(/^#\/?/, "").split("?")[0].split("/").filter(Boolean).map(decodeURIComponent);
 }
 
-function Page({ route, rights }: { route: string[]; rights: number })
+function Page({ route, user }: { route: string[]; user: UserDto })
 {
 	const [section, id] = route;
 	switch (section)
@@ -70,51 +75,91 @@ function Page({ route, rights }: { route: string[]; rights: number })
 		case "modelli":
 			return <ModelsPage />;
 		case "esemplari":
-			return id ? <InstancePage key={id} serial={id} rights={rights} /> : <InstancesPage rights={rights} />;
+			return id ? <InstancePage key={id} serial={id} /> : <InstancesPage />;
 		case "eventi":
-			return <EventsPage rights={rights} />;
+			return <EventsPage />;
 		case "documenti":
-			return <DocumentsPage rights={rights} />;
+			return <DocumentsPage />;
 		case "integrazioni":
-			return <IntegrationsPage rights={rights} />;
+			return <IntegrationsPage rights={user.rights} />;
 		case "registro":
-			return <NotaryPage rights={rights} />;
+			return <NotaryPage rights={user.rights} />;
+		case "utenti":
+			return hasRights(user.rights, Right.ManageUsers) ? <UsersPage currentUserId={user.id} /> : <Overview />;
 		default:
-			return <Overview rights={rights} />;
+			return <Overview />;
 	}
 }
 
-function AccessMenu({ rights, onChange }: { rights: number; onChange: (rights: number) => void })
+function UserMenu({ user, onLogout }: { user: UserDto; onLogout: () => void })
 {
 	const [isOpen, setIsOpen] = useState(false);
-	const preset = (Object.keys(PRESETS) as PresetName[]).find((name) => PRESETS[name] === rights);
 
 	return (
 		<div className="relative">
 			<button
 				onClick={() => setIsOpen(!isOpen)}
-				className="flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm shadow-sm ring-1 ring-slate-200 hover:ring-teal/50"
+				className="flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3 text-sm shadow-sm ring-1 ring-slate-200 hover:ring-teal/50"
 			>
-				<span className="flex h-6 w-6 items-center justify-center rounded-full bg-teal text-xs font-semibold text-white">
-					{(preset ? PRESET_LABELS[preset] : "?")[0]}
+				<span className="flex h-7 w-7 items-center justify-center rounded-full bg-teal text-xs font-semibold text-white">{user.name[0]}</span>
+				<span className="hidden text-left leading-tight sm:block">
+					<span className="block">{user.name}</span>
+					<span className="block text-[11px] text-slate-500">{roleLabel(user.rights)}</span>
 				</span>
-				<span>{preset ? PRESET_LABELS[preset] : "Personalizzato"}</span>
-				<code className="text-xs text-slate-400">{rights}</code>
-				<span className="rounded bg-amber-100 px-1.5 text-[10px] font-medium uppercase text-amber-800">demo</span>
 			</button>
 			{isOpen && (
-				<div className="absolute right-0 z-20 mt-2 w-80 rounded-xl bg-navy p-4 shadow-xl">
-					<RightsPanel rights={rights} onChange={onChange} />
+				<div className="absolute right-0 z-20 mt-2 w-64 rounded-xl bg-white p-4 text-sm shadow-xl ring-1 ring-slate-200">
+					<div className="font-medium">{user.name}</div>
+					<div className="text-slate-500">{user.organization}</div>
+					<div className="mt-1 font-mono text-xs text-slate-400">{user.username} · rights {user.rights}</div>
+					<button onClick={onLogout} className="mt-3 w-full rounded-md bg-slate-100 px-3 py-1.5 text-slate-700 hover:bg-slate-200">Esci</button>
 				</div>
 			)}
 		</div>
 	);
 }
 
-function Admin()
+function LoginPage({ onLogin }: { onLogin: () => void })
+{
+	const [username, setUsername] = useState("");
+	const [password, setPassword] = useState("");
+	const [error, setError] = useState<string | null>(null);
+
+	const submit = (event: FormEvent) =>
+	{
+		event.preventDefault();
+		setError(null);
+		login({ username, password }).then(onLogin, () => setError("Nome utente o password errati"));
+	};
+
+	const field = "mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm";
+
+	return (
+		<div className="flex min-h-screen items-center justify-center bg-navy px-4">
+			<form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-8 shadow-xl">
+				<div>
+					<div className="text-3xl font-light italic tracking-tight text-navy"><span className="text-teal">T</span>oloMEO</div>
+					<div className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Product Passport · Console</div>
+				</div>
+				<label className="block text-xs text-slate-500">
+					Nome utente
+					<input className={field} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoFocus required />
+				</label>
+				<label className="block text-xs text-slate-500">
+					Password
+					<input type="password" className={field} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+				</label>
+				{error && <p className="text-xs text-red-600">{error}</p>}
+				<button className="w-full rounded-md bg-teal py-2 text-sm font-medium text-white hover:bg-teal-dark">Accedi</button>
+				<p className="text-xs text-slate-400">Il passaporto pubblico, aperto dal QR, non richiede accesso.</p>
+			</form>
+		</div>
+	);
+}
+
+function Admin({ user, onLogout }: { user: UserDto; onLogout: () => void })
 {
 	const route = useHashRoute();
-	const [rights, setRights] = useState<number>(PRESETS.manufacturer);
 	const [serial, setSerial] = useState("");
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	const current = route[0] ?? "";
@@ -143,7 +188,7 @@ function Admin()
 						<div key={group.section}>
 							<div className="px-3 text-[11px] font-medium uppercase tracking-wider text-slate-500">{group.section}</div>
 							<ul className="mt-2 space-y-0.5">
-								{group.items.map((item) => (
+								{group.items.filter((item) => !item.right || hasRights(user.rights, item.right)).map((item) => (
 									<li key={item.path}>
 										<a
 											href={`#/${item.path}`}
@@ -177,14 +222,14 @@ function Admin()
 							className="w-full max-w-md rounded-full border border-slate-300 bg-white px-4 py-1.5 font-mono text-sm"
 						/>
 					</form>
-					<AccessMenu rights={rights} onChange={setRights} />
+					<UserMenu user={user} onLogout={onLogout} />
 				</header>
 				<main className="flex-1 px-4 py-6 sm:px-8">
-					<Page route={route} rights={rights} />
+					<Page route={route} user={user} />
 				</main>
 				<footer className="px-8 pb-6 text-xs text-slate-400">
 					Piattaforma di tracciabilità predisposta per il Digital Product Passport (DPP-ready); non costituisce dichiarazione di
-					conformità al Regolamento (UE) 2024/1781. Il selettore dei diritti è una simulazione dimostrativa.
+					conformità al Regolamento (UE) 2024/1781.
 				</footer>
 			</div>
 		</div>
@@ -194,7 +239,7 @@ function Admin()
 /** Page opened by the QR code: public data only, no admin chrome, no account needed */
 function PublicPassport({ serial }: { serial: string })
 {
-	const passport = useApi<PassportDto>(passportUrl(serial, PRESETS.public));
+	const passport = useApi<PassportDto>(passportUrl(serial, Right.ReadPublic));
 
 	return (
 		<div className="min-h-screen">
@@ -206,7 +251,7 @@ function PublicPassport({ serial }: { serial: string })
 			</header>
 			<main className="mx-auto max-w-5xl px-4 py-6">
 				<Loader state={passport}>
-					{(data) => <Passport passport={data} rights={PRESETS.public} onChanged={passport.reload} />}
+					{(data) => <Passport passport={data} onChanged={passport.reload} />}
 				</Loader>
 				<p className="mt-8 text-center text-xs text-slate-400">
 					Vista pubblica. Identificazione del prodotto tramite QR: il codice identifica l'esemplare ma non ne prova l'autenticità.
@@ -216,8 +261,21 @@ function PublicPassport({ serial }: { serial: string })
 	);
 }
 
+function Console()
+{
+	const session = useApi<SessionDto>("/api/session");
+
+	return (
+		<Loader state={session}>
+			{({ user }) => user
+				? <Admin user={user} onLogout={() => logout().then(session.reload)} />
+				: <LoginPage onLogin={session.reload} />}
+		</Loader>
+	);
+}
+
 export function App()
 {
 	const publicSerial = location.pathname.match(/^\/p\/([^/]+)$/)?.[1];
-	return publicSerial ? <PublicPassport serial={decodeURIComponent(publicSerial)} /> : <Admin />;
+	return publicSerial ? <PublicPassport serial={decodeURIComponent(publicSerial)} /> : <Console />;
 }
