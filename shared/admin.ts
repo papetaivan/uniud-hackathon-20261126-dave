@@ -72,3 +72,38 @@ export type NotaryRecordDto = {
 	publisherId: string;
 	timestamp: string;
 };
+
+/** One audited operation; username and organization are kept as they were at that moment */
+export type AuditRecordDto = {
+	id: number;
+	at: string;
+	correlationId: string;
+	userId: number | null;
+	username: string | null;
+	organization: string | null;
+	action: string;
+	resource: string | null;
+	status: number;
+	ip: string;
+	userAgent: string | null;
+};
+
+/** Instance delivered by an external system; ERP CSV rows map to the same fields */
+export type NewInstanceDto = {
+	serial: string;
+	modelPmsId: string;
+	variant: string;
+	revision: string;
+	lot?: string;
+	plant?: string;
+	producedAt: string;
+	sourceSystem: SourceSystem;
+	sourceRef: string;
+};
+
+/** Rejected records are quarantined with their cause, the rest of the batch goes through */
+export type ImportReportDto = {
+	created: number;
+	unchanged: number;
+	rejected: { line: number; serial: string; reason: string }[];
+};

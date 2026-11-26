@@ -66,6 +66,9 @@ export function Passport({ passport, onChanged }: Props)
 						<button onClick={() => setShowJson(!showJson)} className="text-teal-dark hover:underline">
 							{showJson ? "Vista leggibile" : "Vista JSON"}
 						</button>
+						<a href={`/api/passports/${encodeURIComponent(passport.serialNumber)}/export?rights=${rights}`} download className="text-teal-dark hover:underline">
+							Esporta pacchetto
+						</a>
 					</div>
 				</div>
 				<QrCode url={passport.passportUrl} />

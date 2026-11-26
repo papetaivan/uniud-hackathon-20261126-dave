@@ -6,9 +6,11 @@ import type {
 	EventDto,
 	IntegrityReportDto,
 	PassportDto,
+	PassportExportDto,
 	SourceSystem,
 } from "../../shared/passport.ts";
-import { hasRights, type RightName, rightNames } from "../../shared/rights.ts";
+import { hasRights, Right, type RightName, rightNames } from "../../shared/rights.ts";
+import { listAudit } from "./audit.ts";
 import { deriveStatus, type EventRow, findBrokenEvent, loadEvents } from "./events.ts";
 import { canonicalJson, sha256 } from "./hash.ts";
 
@@ -199,6 +201,24 @@ export function buildPassport(db: DatabaseSync, instance: InstanceRow, rights: n
 			lastUpdatedAt: visibleEvents.map((event) => event.recorded_at).reduce((a, b) => (a > b ? a : b), instance.created_at),
 		},
 	};
+}
+
+/** Export package for the given rights; integrity evidence and the audit trail come only with ReadAudit */
+export function buildExport(db: DatabaseSync, instance: InstanceRow, rights: number, exportedBy: string | null, exportedAt: string): PassportExportDto
+{
+	const passport = buildPassport(db, instance, rights);
+	const readContent = db.prepare("SELECT mime_type, content, hash FROM document_versions WHERE id = ?");
+	const documentContents = passport.documents.flatMap((document) => document.versions).map((version) =>
+	{
+		const row = readContent.get(version.id) as { mime_type: string; content: Uint8Array; hash: string };
+		return { versionId: version.id, mimeType: row.mime_type, sha256: row.hash, base64: Buffer.from(row.content).toString("base64") };
+	});
+	const evidence = hasRights(rights, Right.ReadAudit)
+		? { integrity: buildIntegrityReport(db, instance), audit: listAudit(db, instance.serial) }
+		: null;
+
+	const body = { format: "tolomeo-passport-export/1" as const, exportedAt, exportedBy, passport, documentContents, evidence };
+	return { ...body, exportHash: sha256(canonicalJson(body)) };
 }
 
 export function buildIntegrityReport(db: DatabaseSync, instance: InstanceRow): IntegrityReportDto

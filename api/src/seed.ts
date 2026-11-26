@@ -86,7 +86,12 @@ function seedDocuments(db: DatabaseSync): void
 export function seed(db: DatabaseSync): void
 {
 	importPmsModels(db, readJson("pms-models.json"));
-	importErpSerials(db, readFileSync(new URL("../data/erp-serials.csv", import.meta.url), "utf8"), IMPORTED_AT);
+	const erp = importErpSerials(db, readFileSync(new URL("../data/erp-serials.csv", import.meta.url), "utf8"), IMPORTED_AT);
+	if (erp.rejected.length > 0)
+	{
+		throw new Error(`Demo ERP export has rejected rows: ${JSON.stringify(erp.rejected)}`);
+	}
+
 	seedEvents(db);
 	seedDocuments(db);
 }

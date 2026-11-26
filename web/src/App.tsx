@@ -5,6 +5,7 @@ import { hasRights, Right } from "../../shared/rights.ts";
 import { login, logout, passportUrl } from "./api.ts";
 import { roleLabel } from "./labels.ts";
 import { Passport } from "./Passport.tsx";
+import { AuditPage } from "./pages/Audit.tsx";
 import { InstancePage, InstancesPage, ModelsPage } from "./pages/Catalog.tsx";
 import { IntegrationsPage } from "./pages/Integrations.tsx";
 import { Overview } from "./pages/Overview.tsx";
@@ -20,6 +21,7 @@ const ICONS = {
 	documents: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.6a1 1 0 01.7.3l5.4 5.4a1 1 0 01.3.7V19a2 2 0 01-2 2z",
 	integrations: "M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4",
 	notary: "M9 12l2 2 4-4m5.6-4A12 12 0 0112 3a12 12 0 01-8.6 3A12 12 0 003 9c0 5.6 3.8 10.3 9 11.6 5.2-1.3 9-6 9-11.6 0-1-.1-2-.4-3z",
+	audit: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4",
 	users: "M17 20h5v-2a3 3 0 00-5.4-1.8M17 20H7m10 0v-2c0-.7-.1-1.3-.4-1.8M7 20H2v-2a3 3 0 015.4-1.8M7 20v-2c0-.7.1-1.3.4-1.8m0 0a5 5 0 019.2 0M15 7a3 3 0 11-6 0 3 3 0 016 0z",
 };
 
@@ -41,6 +43,7 @@ const NAVIGATION: { section: string; items: NavigationItem[] }[] = [
 		items: [
 			{ path: "integrazioni", label: "Integrazioni", icon: ICONS.integrations },
 			{ path: "registro", label: "Notarizzazione", icon: ICONS.notary },
+			{ path: "audit", label: "Audit", icon: ICONS.audit, right: Right.ReadAudit },
 			{ path: "utenti", label: "Utenti", icon: ICONS.users, right: Right.ManageUsers },
 		],
 	},
@@ -84,6 +87,8 @@ function Page({ route, user }: { route: string[]; user: UserDto })
 			return <IntegrationsPage rights={user.rights} />;
 		case "registro":
 			return <NotaryPage rights={user.rights} />;
+		case "audit":
+			return <AuditPage rights={user.rights} />;
 		case "utenti":
 			return hasRights(user.rights, Right.ManageUsers) ? <UsersPage currentUserId={user.id} /> : <Overview />;
 		default:

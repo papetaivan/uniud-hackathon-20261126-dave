@@ -1,4 +1,5 @@
 import type { RightName } from "./rights.ts";
+import type { AuditRecordDto } from "./admin.ts";
 
 export const EVENT_TYPES = [
 	"production",
@@ -121,6 +122,18 @@ export type NewEventDto = {
 	details?: Record<string, string>;
 	visibility?: RightName;
 	correctsEventId?: number;
+};
+
+/** Self-contained passport package: data and document contents, plus integrity evidence and the audit trail for auditors */
+export type PassportExportDto = {
+	format: "tolomeo-passport-export/1";
+	exportedAt: string;
+	exportedBy: string | null;
+	passport: PassportDto;
+	documentContents: { versionId: number; mimeType: string; sha256: string; base64: string }[];
+	evidence: { integrity: IntegrityReportDto; audit: AuditRecordDto[] } | null;
+	/** SHA-256 over the canonical JSON of every other field */
+	exportHash: string;
 };
 
 export type ErrorDto = { error: string };

@@ -114,6 +114,21 @@ The passport routes accept `?rights=N` to narrow the view below the session mask
 - SQLite triggers reject `UPDATE` and `DELETE` on events; corrections are new events with `correctsEventId`.
 - Every served passport view gets a snapshot hash over canonical JSON; the first publication of each hash is recorded in `notary_records` with the fields of FR-VER-006.
 
+### Audit, export, backups
+
+- `audit_log` records every write, every document download and every read by a signed-in user: user and organization at that moment, action, resource, HTTP status, correlation ID, IP. Anonymous reads of public data are not logged.
+- The correlation ID comes from the `X-Correlation-ID` request header or is generated, and is returned in the same response header. SQLite triggers reject `UPDATE` and `DELETE` on the log.
+- *Esporta pacchetto* on the passport downloads a self-contained JSON: the passport for the current rights, the content of every visible document version in base64, and with `ReadAudit` the integrity report and the audit trail of the instance. `exportHash` covers everything else and goes to the notary registry.
+- The API copies the database to `api/backups/` every `BACKUP_INTERVAL_HOURS` (default 6) and at start when the newest copy is older; each copy passes `PRAGMA integrity_check`, its SHA-256 goes to the notary registry, the latest 10 are kept.
+- Restore: stop the API, `cp api/backups/<file>.db api/passport.db`, start it; compare `shasum -a 256` of the file with its `database_backup` record in *Notarizzazione*.
+
+### Instance import
+
+- Instances are created through `POST /api/instances` (JSON) or `POST /api/imports/erp` (SAP CSV, also *Integrazioni → Importazione ERP*); both need `ManageIntegrations` and go through one function, `createInstance()`.
+- A record the same source already delivered (same serial, source system and source reference) is reported as unchanged, so imports can be repeated.
+- An invalid CSV row is quarantined with its line and cause; the other rows are imported.
+- `/p/:serial` is the identifier URL: Vite (a reverse proxy in production) sends requests with `Accept: application/json` or `?format=json` to the API and browsers to the page.
+
 ## API
 
 | Method | Endpoint | Notes |
@@ -141,6 +156,11 @@ The passport routes accept `?rights=N` to narrow the view below the session mask
 | GET | `/api/notary` | Notarization registry, needs `ReadAudit` |
 | GET | `/api/integrations/tolomeo` | Live check of the ToloMEO PMS API |
 | POST | `/api/integrations/tolomeo/sync` | Imports PMS models, needs `ManageIntegrations` |
+| GET | `/p/:serial` | Passport JSON for `Accept: application/json` or `?format=json`, the page otherwise |
+| GET | `/api/passports/:serial/export?rights=N` | Export package as an attachment |
+| POST | `/api/instances` | Body `NewInstanceDto`, needs `ManageIntegrations`; `201` created, `200` unchanged, `422` rejected with the cause |
+| POST | `/api/imports/erp` | `text/csv` body, needs `ManageIntegrations`; returns created, unchanged and quarantined rows |
+| GET | `/api/audit?resource=X` | Audit log, needs `ReadAudit`; optionally one serial, id or username |
 
 ## Simulated or not implemented
 
@@ -149,6 +169,7 @@ The passport routes accept `?rights=N` to narrow the view below the session mask
 - ToloMEO PMS: the live connector reads `GET https://apis.tolomeo-devel.io/iot/models` (`{ models: [{ id, name, description, tags }] }`, as in `tlm-cli`); an account without PMS permissions gets 403, without credentials 401. Imported models get a default variant and revision.
 - Documents are small text placeholders stored in SQLite; no upload, antivirus or object storage.
 - Notarization: internal table only; a timestamp authority or ledger would replace `notarize()`.
-- Not done: CSV upload endpoint, data carriers other than QR, multilingual content, backups, EU registry adapter, configurable regulatory schemas.
+- Backups are local copies on the same disk; off-site storage is left to the deployment.
+- Not done: data carriers other than QR, multilingual content, EU registry adapter, configurable regulatory schemas, configurable field mapping for imports, webhooks.
 
 See [docs/DECISIONS.md](docs/DECISIONS.md) for the architecture decision records.

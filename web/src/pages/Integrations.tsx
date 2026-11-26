@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { SourceDto, TolomeoStatusDto } from "../../../shared/admin.ts";
+import type { ImportReportDto, SourceDto, TolomeoStatusDto } from "../../../shared/admin.ts";
 import { hasRights, Right } from "../../../shared/rights.ts";
 import { formatDateTime, RIGHT_LABELS, SOURCE_LABELS } from "../labels.ts";
 import { Button, Card, cell, Loader, PageHeader, Table, Tag, useApi } from "../ui.tsx";
@@ -15,6 +15,51 @@ const FILE_ADAPTERS = [
 	{ name: "SAP ERP export (CSV)", file: "api/data/erp-serials.csv", maps: "Seriali, lotti, date di produzione, ordini" },
 	{ name: "MES / Field Service (JSON)", file: "api/data/events.json", maps: "Eventi del ciclo di vita" },
 ];
+
+function ErpImport({ canManage, onImported }: { canManage: boolean; onImported: () => void })
+{
+	const [report, setReport] = useState<ImportReportDto | null>(null);
+	const [failure, setFailure] = useState<string | null>(null);
+
+	const upload = async (file: File) =>
+	{
+		const response = await fetch("/api/imports/erp", { method: "POST", headers: { "Content-Type": "text/csv" }, body: await file.text() });
+		const body = await response.json();
+		setReport(response.ok ? body : null);
+		setFailure(response.ok ? null : body.error);
+		onImported();
+	};
+
+	return (
+		<Card title="Importazione ERP · CSV">
+			<p className="mb-3 text-xs text-slate-500">
+				Formato SAP: <code>SERNR;MATNR_UUID;VARIANT;REVISION;CHARG;PROD_DATE;WERKS;AUFNR</code>. Reimportare lo stesso file non crea
+				duplicati; le righe non valide vanno in quarantena con la causa, le altre vengono importate.
+			</p>
+			<input
+				type="file"
+				accept=".csv,text/csv"
+				disabled={!canManage}
+				onChange={(event) => event.target.files?.[0] && upload(event.target.files[0])}
+				className="text-sm file:mr-3 file:rounded-full file:border-0 file:bg-teal file:px-4 file:py-1.5 file:text-white disabled:opacity-50"
+			/>
+			{!canManage && <span className="ml-2 text-xs text-slate-500">🔒 {RIGHT_LABELS.ManageIntegrations}</span>}
+			{failure && <p className="mt-3 text-xs text-red-700">{failure}</p>}
+			{report && (
+				<div className="mt-3 space-y-2 text-sm">
+					<div className="flex flex-wrap gap-2">
+						<Tag tone="green">{report.created} creati</Tag>
+						<Tag>{report.unchanged} già presenti</Tag>
+						<Tag tone={report.rejected.length > 0 ? "red" : "slate"}>{report.rejected.length} in quarantena</Tag>
+					</div>
+					<ul className="space-y-1 text-xs text-red-700">
+						{report.rejected.map((row) => <li key={row.line}>Riga {row.line}: {row.reason}</li>)}
+					</ul>
+				</div>
+			)}
+		</Card>
+	);
+}
 
 export function IntegrationsPage({ rights }: { rights: number })
 {
@@ -86,6 +131,8 @@ export function IntegrationsPage({ rights }: { rights: number })
 						Il formato del fornitore resta nell'adapter: cambiare ERP o PMS significa cambiare solo l'adapter, non il dominio.
 					</p>
 				</Card>
+
+				<ErpImport canManage={canManage} onImported={sources.reload} />
 			</div>
 
 			<h2 className="mb-3 mt-8 text-sm font-semibold uppercase tracking-wide text-slate-500">Fonti autorevoli</h2>

@@ -119,7 +119,9 @@ export function NotaryPage({ rights }: { rights: number })
 							<tr key={record.hash}>
 								<td className={`${cell} whitespace-nowrap text-xs`}>{formatDateTime(record.timestamp)}</td>
 								<td className={cell}>
-									<a href={`#/esemplari/${record.resourceId}`} className="font-mono text-xs text-teal-dark hover:underline">{record.resourceId}</a>
+									{record.resourceType === "database_backup"
+										? <span className="font-mono text-xs">{record.resourceId}</span>
+										: <a href={`#/esemplari/${record.resourceId}`} className="font-mono text-xs text-teal-dark hover:underline">{record.resourceId}</a>}
 									<div className="text-[11px] text-slate-500">{record.resourceType}</div>
 								</td>
 								<td className={`${cell} text-xs`}>

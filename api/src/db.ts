@@ -135,12 +135,43 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 `;
 
+/**
+ * Applied on every start. The log keeps username and organization as they were at the time of the operation
+ * and has no foreign key, so deleting a user does not touch their history.
+ */
+const AUDIT_SCHEMA = `
+CREATE TABLE IF NOT EXISTS audit_log (
+	id INTEGER PRIMARY KEY,
+	at TEXT NOT NULL,
+	correlation_id TEXT NOT NULL,
+	user_id INTEGER,
+	username TEXT,
+	organization TEXT,
+	action TEXT NOT NULL,
+	resource TEXT,
+	status INTEGER NOT NULL,
+	ip TEXT NOT NULL,
+	user_agent TEXT
+);
+
+CREATE TRIGGER IF NOT EXISTS audit_log_no_update BEFORE UPDATE ON audit_log
+BEGIN
+	SELECT RAISE(ABORT, 'audit log is append-only');
+END;
+
+CREATE TRIGGER IF NOT EXISTS audit_log_no_delete BEFORE DELETE ON audit_log
+BEGIN
+	SELECT RAISE(ABORT, 'audit log is append-only');
+END;
+`;
+
 export function openDatabase(path: string, seed: (db: DatabaseSync) => void): DatabaseSync
 {
 	const isNew = !existsSync(path);
 	const db = new DatabaseSync(path);
 	db.exec("PRAGMA foreign_keys = ON");
 	db.exec(ACCOUNTS_SCHEMA);
+	db.exec(AUDIT_SCHEMA);
 	if (!isNew)
 	{
 		return db;

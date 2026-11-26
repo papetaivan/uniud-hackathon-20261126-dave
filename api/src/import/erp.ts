@@ -1,64 +1,51 @@
 import type { DatabaseSync } from "node:sqlite";
+import type { ImportReportDto } from "../../../shared/admin.ts";
+import { createInstance, type InstanceOutcome } from "../instances.ts";
 
 /** SAP-style CSV export: SERNR;MATNR_UUID;VARIANT;REVISION;CHARG;PROD_DATE;WERKS;AUFNR, dates as DD.MM.YYYY */
-type ErpRow = {
-	serial: string;
-	modelPmsId: string;
-	variant: string;
-	revision: string;
-	lot: string;
-	producedAt: string;
-	plant: string;
-	order: string;
-};
+const COLUMNS = 8;
 
+/** A value that is not DD.MM.YYYY is passed on as is, so the rejection quotes what the ERP sent */
 function toIsoDate(sapDate: string): string
 {
-	const [day, month, year] = sapDate.split(".");
-	return `${year}-${month}-${day}`;
+	const match = sapDate.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+	return match ? `${match[3]}-${match[2]}-${match[1]}` : sapDate;
 }
 
-function parseCsv(csv: string): ErpRow[]
+function importRow(db: DatabaseSync, line: string, importedAt: string): InstanceOutcome
 {
-	const [, ...lines] = csv.trim().split(/\r?\n/);
-	return lines.map((line) =>
-	{
-		const [serial, modelPmsId, variant, revision, lot, producedAt, plant, order] = line.split(";");
-		return { serial, modelPmsId, variant, revision, lot, producedAt: toIsoDate(producedAt), plant, order };
-	});
+	const fields = line.split(";");
+	if (fields.length !== COLUMNS)
+		return { result: "rejected", reason: `Expected ${COLUMNS} fields separated by ';', got ${fields.length}` };
+
+	const [serial, modelPmsId, variant, revision, lot, producedAt, plant, order] = fields;
+	return createInstance(db, {
+		serial,
+		modelPmsId,
+		variant,
+		revision,
+		lot,
+		plant,
+		producedAt: toIsoDate(producedAt),
+		sourceSystem: "ERP",
+		sourceRef: `${order}/${serial}`,
+	}, importedAt);
 }
 
-/** ERP is authoritative for serial numbers, lots and production dates; instances must point to a PMS revision */
-export function importErpSerials(db: DatabaseSync, csv: string, importedAt: string): void
+/** ERP is authoritative for serial numbers, lots and production dates; the first line is the header */
+export function importErpSerials(db: DatabaseSync, csv: string, importedAt: string): ImportReportDto
 {
-	const findRevision = db.prepare(`
-		SELECT r.id FROM revisions r
-		JOIN variants v ON v.id = r.variant_id
-		JOIN models m ON m.id = v.model_id
-		WHERE m.pms_id = ? AND v.code = ? AND r.code = ?
-	`);
-	const findLot = db.prepare("SELECT id, revision_id FROM lots WHERE code = ?");
-	const insertLot = db.prepare("INSERT INTO lots (revision_id, code, produced_at, plant) VALUES (?, ?, ?, ?)");
-	const insertInstance = db.prepare(`
-		INSERT INTO instances (serial, revision_id, lot_id, produced_at, source_system, source_ref, created_at)
-		VALUES (?, ?, ?, ?, 'ERP', ?, ?)
-	`);
+	const rows = csv.split(/\r?\n/)
+		.map((line, index) => ({ line: index + 1, text: line }))
+		.slice(1)
+		.filter((row) => row.text.trim() !== "")
+		.map((row) => ({ ...row, outcome: importRow(db, row.text, importedAt) }));
 
-	for (const row of parseCsv(csv))
-	{
-		const revision = findRevision.get(row.modelPmsId, row.variant, row.revision) as { id: number } | undefined;
-		if (!revision)
-		{
-			throw new Error(`ERP serial ${row.serial} refers to unknown PMS revision ${row.modelPmsId} ${row.variant}/${row.revision}`);
-		}
-
-		const lot = findLot.get(row.lot) as { id: number; revision_id: number } | undefined;
-		if (lot && lot.revision_id !== revision.id)
-		{
-			throw new Error(`ERP serial ${row.serial} is revision ${row.revision}, but lot ${row.lot} holds another revision`);
-		}
-
-		const lotId = lot?.id ?? insertLot.run(revision.id, row.lot, row.producedAt, row.plant).lastInsertRowid;
-		insertInstance.run(row.serial, revision.id, lotId, row.producedAt, `${row.order}/${row.serial}`, importedAt);
-	}
+	return {
+		created: rows.filter((row) => row.outcome.result === "created").length,
+		unchanged: rows.filter((row) => row.outcome.result === "unchanged").length,
+		rejected: rows.flatMap((row) =>
+			row.outcome.result === "rejected" ? [{ line: row.line, serial: row.text.split(";")[0], reason: row.outcome.reason }] : []
+		),
+	};
 }

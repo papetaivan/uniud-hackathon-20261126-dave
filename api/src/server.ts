@@ -1,20 +1,27 @@
-import Fastify, { type FastifyRequest } from "fastify";
+import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
+import { randomUUID } from "node:crypto";
 import type { LoginDto, NewUserDto, SessionDto, UserDto, UserUpdateDto } from "../../shared/accounts.ts";
 import { EVENT_TYPES, type ErrorDto, type NewEventDto } from "../../shared/passport.ts";
 import { ALL_RIGHTS, hasRights, Right } from "../../shared/rights.ts";
 import { createUser, deleteUser, findSessionUser, findUser, listUsers, SESSION_MAX_AGE, seedUsers, signIn, signOut, updateUser } from "./accounts.ts";
+import type { NewInstanceDto } from "../../shared/admin.ts";
+import { listAudit, recordAudit } from "./audit.ts";
+import { scheduleBackups } from "./backup.ts";
 import { buildOverview, listDocuments, listEvents, listInstances, listModels, listNotaryRecords, listSources } from "./admin.ts";
 import { openDatabase } from "./db.ts";
+import { importErpSerials } from "./import/erp.ts";
 import { checkTolomeo, syncTolomeoModels } from "./import/tolomeo.ts";
 import { appendEvent, loadEvents } from "./events.ts";
-import { buildIntegrityReport, buildPassport, findInstance } from "./passport.ts";
+import { createInstance, SERIAL_PATTERN } from "./instances.ts";
+import { buildExport, buildIntegrityReport, buildPassport, findInstance } from "./passport.ts";
 import { notarize } from "./notary.ts";
 import { seed } from "./seed.ts";
 
 const PORT = Number(process.env.PORT ?? 3000);
+const BACKUP_HOURS = Number(process.env.BACKUP_INTERVAL_HOURS ?? 6);
 const db = openDatabase(new URL("../passport.db", import.meta.url).pathname, seed);
 seedUsers(db, new Date().toISOString());
-const app = Fastify({ logger: true });
+const app = Fastify({ logger: true, requestIdHeader: "x-correlation-id", genReqId: () => randomUUID() });
 
 declare module "fastify"
 {
@@ -41,10 +48,40 @@ app.addHook("onRequest", async (request) =>
 	request.rights = request.user?.rights ?? Right.ReadPublic;
 });
 
+app.addHook("onRequest", async (request, reply) =>
+{
+	reply.header("X-Correlation-ID", request.id);
+});
+
+/** Audit trail: every write, every document download and every read by a signed-in user; anonymous reads of public data are not logged */
+app.addHook("onResponse", async (request, reply) =>
+{
+	const route = request.routeOptions.url;
+	const isProbe = request.method === "GET" && (route === "/api/health" || route === "/api/session");
+	const isAudited = request.method !== "GET" || request.user !== null || route?.endsWith("/content");
+	if (!route || isProbe || !isAudited)
+	{
+		return;
+	}
+
+	const params = request.params as { serial?: string; id?: number };
+	const body = request.body as { serial?: string; username?: string } | undefined;
+	recordAudit(db, {
+		at: new Date().toISOString(),
+		correlationId: request.id,
+		user: request.user,
+		action: `${request.method} ${route}`,
+		resource: params.serial ?? params.id?.toString() ?? body?.serial ?? body?.username ?? null,
+		status: reply.statusCode,
+		ip: request.ip,
+		userAgent: request.headers["user-agent"] ?? null,
+	});
+});
+
 const serialParams = {
 	type: "object",
 	required: ["serial"],
-	properties: { serial: { type: "string", pattern: "^[A-Za-z0-9-]{3,40}$" } },
+	properties: { serial: { type: "string", pattern: SERIAL_PATTERN } },
 } as const;
 
 /** Optional ?rights= narrows the passport view below the session rights, e.g. the public view for a signed-in user; it never adds rights */
@@ -128,6 +165,70 @@ app.post("/api/integrations/tolomeo/sync", async (request, reply) =>
 	return syncTolomeoModels(db);
 });
 
+app.get<{ Querystring: { resource?: string } }>(
+	"/api/audit",
+	{ schema: { querystring: { type: "object", properties: { resource: { type: "string", maxLength: 100 } } } } },
+	async (request, reply) =>
+	{
+		if (!hasRights(request.rights, Right.ReadAudit))
+		{
+			return reply.code(403).send(error("Audit log requires the ReadAudit right"));
+		}
+
+		return listAudit(db, request.query.resource);
+	},
+);
+
+const newInstanceBody = {
+	type: "object",
+	required: ["serial", "modelPmsId", "variant", "revision", "producedAt", "sourceSystem", "sourceRef"],
+	additionalProperties: false,
+	properties: {
+		serial: { type: "string", pattern: SERIAL_PATTERN },
+		modelPmsId: { type: "string", minLength: 1, maxLength: 100 },
+		variant: { type: "string", minLength: 1, maxLength: 50 },
+		revision: { type: "string", minLength: 1, maxLength: 50 },
+		lot: { type: "string", minLength: 1, maxLength: 50 },
+		plant: { type: "string", minLength: 1, maxLength: 100 },
+		producedAt: { type: "string", format: "date" },
+		sourceSystem: { type: "string", enum: ["PMS", "ERP", "MES", "FSM", "TOLOMEO"] },
+		sourceRef: { type: "string", minLength: 1, maxLength: 200 },
+	},
+} as const;
+
+/** Instances come from connected systems (ERP, MES, production line), hence the integrations right */
+app.post<{ Body: NewInstanceDto }>("/api/instances", { schema: { body: newInstanceBody } }, async (request, reply) =>
+{
+	if (!hasRights(request.rights, Right.ManageIntegrations))
+	{
+		return reply.code(403).send(error("Creating instances requires the ManageIntegrations right"));
+	}
+
+	const outcome = createInstance(db, request.body, new Date().toISOString());
+	if (outcome.result === "rejected")
+	{
+		return reply.code(422).send(error(outcome.reason));
+	}
+
+	return reply.code(outcome.result === "created" ? 201 : 200).send({ serial: request.body.serial, result: outcome.result });
+});
+
+app.addContentTypeParser("text/csv", { parseAs: "string" }, (_request, body, done) => done(null, body));
+
+app.post<{ Body: string }>("/api/imports/erp", async (request, reply) =>
+{
+	if (!hasRights(request.rights, Right.ManageIntegrations))
+	{
+		return reply.code(403).send(error("Importing ERP serials requires the ManageIntegrations right"));
+	}
+	if (typeof request.body !== "string")
+	{
+		return reply.code(415).send(error(`ERP import expects text/csv, got ${request.headers["content-type"]}`));
+	}
+
+	return importErpSerials(db, request.body, new Date().toISOString());
+});
+
 app.get("/api/notary", async (request, reply) =>
 {
 	if (!hasRights(request.rights, Right.ReadAudit))
@@ -138,7 +239,7 @@ app.get("/api/notary", async (request, reply) =>
 	return listNotaryRecords(db);
 });
 
-app.get<SerialRequest>("/api/passports/:serial", { schema: { params: serialParams, querystring: rightsQuery } }, async (request, reply) =>
+async function servePassport(request: FastifyRequest<SerialRequest>, reply: FastifyReply)
 {
 	const instance = findInstance(db, request.params.serial);
 	if (!instance)
@@ -158,6 +259,35 @@ app.get<SerialRequest>("/api/passports/:serial", { schema: { params: serialParam
 		timestamp: new Date().toISOString(),
 	});
 	return passport;
+}
+
+const passportSchema = { schema: { params: serialParams, querystring: rightsQuery } };
+
+app.get<SerialRequest>("/api/passports/:serial", passportSchema, servePassport);
+
+/** The identifier URL in the QR code: the reverse proxy (Vite in development) sends JSON requests here and browsers to the page */
+app.get<SerialRequest>("/p/:serial", passportSchema, servePassport);
+
+app.get<SerialRequest>("/api/passports/:serial/export", passportSchema, async (request, reply) =>
+{
+	const instance = findInstance(db, request.params.serial);
+	if (!instance)
+	{
+		return reply.code(404).send(error(`No product with serial number ${request.params.serial}`));
+	}
+
+	const rights = viewRights(request);
+	const exported = buildExport(db, instance, rights, request.user?.username ?? null, new Date().toISOString());
+	notarize(db, {
+		resourceType: "passport_export",
+		resourceId: instance.serial,
+		hashAlgorithm: "sha256",
+		hashValue: exported.exportHash,
+		rights,
+		publisherId: exported.passport.manufacturer.name,
+		timestamp: exported.exportedAt,
+	});
+	return reply.header("Content-Disposition", `attachment; filename="passport-${instance.serial}.json"`).send(exported);
 });
 
 app.get<SerialRequest>("/api/passports/:serial/events", { schema: { params: serialParams, querystring: rightsQuery } }, async (request, reply) =>
@@ -348,3 +478,4 @@ app.register(async (users) =>
 });
 
 await app.listen({ port: PORT, host: "127.0.0.1" });
+scheduleBackups(db, new URL("../backups", import.meta.url).pathname, BACKUP_HOURS * 60 * 60 * 1000, app.log);

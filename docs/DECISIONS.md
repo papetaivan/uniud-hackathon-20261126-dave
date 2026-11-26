@@ -36,7 +36,7 @@ SHA-256 is stored for every document version and every event (as a hash chain). 
 Not implemented in the prototype. The data model keeps product facts and lifecycle facts generic so that category profiles (batteries, textiles, customer-specific) can be added as validation schemas on top of it.
 
 ## ADR-12 External connectors are idempotent and traceable
-Imports go through adapters that translate the source format into the internal model; only the adapter knows the vendor format. Instances keep the source system and source reference. Idempotent re-import by source id is planned, not implemented.
+Imports go through adapters that translate the source format into the internal model; only the adapter knows the vendor format. Instances keep the source system and source reference. Every connector creates instances through one function: a record the same source already delivered is reported as unchanged, an inconsistent one is quarantined with its cause without stopping the batch.
 
 ## ADR-13 No implicit compliance claim
 The UI and documentation say "DPP-ready"; they do not claim conformity with Regulation (EU) 2024/1781.
